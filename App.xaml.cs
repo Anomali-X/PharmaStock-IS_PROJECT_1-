@@ -2,7 +2,7 @@
 using System.Data;
 using System.Windows;
 
-namespace PharmaStock_1._0
+namespace PharmaStock_1._0.Views
 {
     /// <summary>
     /// Interaction logic for App.xaml
