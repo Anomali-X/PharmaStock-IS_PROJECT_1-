@@ -6,6 +6,30 @@
 
              StartupUri="Views/MainWindow.xaml">
     <Application.Resources>
-         
+        <Style x:Key="BoutonStylé" TargetType="Button">
+            <Setter Property="Width" Value="175"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Background" Value="transparent"/>
+            <Setter Property="Foreground" Value="#f6f6f6" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        
+                        
+                        <Border x:Name="border" Background="{TemplateBinding Background}"
+                    CornerRadius="5"
+                    Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Left"
+                                  VerticalAlignment="Center"/>
+
+                        </Border>
+
+                      
+                    </ControlTemplate>
+                </Setter.Value>
+                
+            </Setter>
+        </Style>
     </Application.Resources>
 </Application>

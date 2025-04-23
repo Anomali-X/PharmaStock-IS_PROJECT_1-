@@ -3,33 +3,117 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:PharmaStock_1._0"
+        xmlns:local="clr-namespace:PharmaStock_1._0.ViewModels"
+        xmlns:wpfx="http://schemas.xceed.com/wpf/xaml/toolkit"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-
         mc:Ignorable="d"
         WindowStyle="none"
         AllowsTransparency="true"
         Background="Transparent"
         Title="PharmaStock" Height="600" Width="900">
 
-    <Border Background="#f2f2f2" CornerRadius="20" >
+    <Window.DataContext>
+        <local:MainViewModel/>
+    </Window.DataContext>
+
+    <Border Background="#ececec" CornerRadius="20" >
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition MaxWidth="200"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" Background="#0D8F81" CornerRadius="0,0,30,0">
-                
-            </Border>
+            <Grid Grid.Column="0" Background="#237e57" >
+                <StackPanel Orientation="Vertical" >
+                    <TextBlock Margin="0 20" HorizontalAlignment="Center" VerticalAlignment="Center"  Foreground="#31eeb9" Text="PharmaStock" FontSize="20"  FontFamily="Times New roman" FontStyle="Italic" FontWeight="DemiBold" />
+                </StackPanel>
+               
+                <ListView ItemsSource="{Binding MenuModels}"  Margin="0 60"  HorizontalAlignment="Left" Background="Transparent" BorderBrush="Transparent">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding DataContext.NavigateToCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            CommandParameter="{Binding}"
+                                   Style="{StaticResource BoutonStylé}" 
+                                    Foreground="White"   
+                            >
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                    <materialDesign:PackIcon Kind="{Binding IconKind}"  Foreground="#12513f" Width="24" Height="24" />
+                                    <TextBlock Text="{Binding Title}" Margin="20,0,0,0"/>
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="Padding" Value="5"/>
+                            <Setter Property="Margin" Value="5"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListViewItem">
+                                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="5">
+                                            <ContentPresenter Margin="5"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#31eeb9" />
+                                               
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#D0F0E0"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                </ListView>
+            </Grid>
             
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="50" />
+                    <RowDefinition Height="65"/>
                     <RowDefinition />
                 </Grid.RowDefinitions>
 
-                <Frame Grid.Row="1" x:Name="frame" NavigationUIVisibility="Hidden"  />
+                <Grid Grid.Row="0" >
+                    <Border HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Row="0" Background="White" CornerRadius="10" Padding="10" Height="40" Width="300">
+                        <Grid>
+                            <wpfx:WatermarkTextBox Background="Transparent"
+                                     BorderThickness="0"
+                                     VerticalContentAlignment="Center"
+                                     FontSize="14"
+                                     Padding="30,0,10,0"
+                                     Watermark="Rechercher ..."/>
+                            
+                            <materialDesign:PackIcon Kind="Magnify"
+                                     Width="20"
+                                     Height="20"
+                                     Foreground="Gray"
+                                     VerticalAlignment="Center"
+                                     Margin="5,0,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" >
+                        <Border Background="#12513f" Width="30" Height="30" CornerRadius="50" Margin="0,0,15,0">
+                            <materialDesign:PackIcon  HorizontalAlignment="Center"
+                             VerticalAlignment="Center"  Kind="Bell" Foreground="White"/>
+                        </Border>
+                        <Border Background="#12513f" Width="30" Height="30" CornerRadius="50" Margin="0,0,15,0">
+                            <materialDesign:PackIcon  HorizontalAlignment="Center"
+                            VerticalAlignment="Center" Kind="User" Foreground="White"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <Frame Grid.Row="1" x:Name="frame"  NavigationUIVisibility="Hidden"  />
+
             </Grid>
            
         </Grid>
