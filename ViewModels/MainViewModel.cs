@@ -18,6 +18,7 @@ namespace PharmaStock_1._0.ViewModels
     public partial class MainViewModel : ObservableObject
     {
         public ObservableCollection<MenuModel> MenuModels { get; }
+        private MenuModel _selectedMenuItem;
 
         public MainViewModel() {
             MenuModels = new ObservableCollection<MenuModel>
@@ -28,6 +29,19 @@ namespace PharmaStock_1._0.ViewModels
                 new MenuModel(PackIconKind.Alert, "Alerte" , typeof(Views.Alert)),
                 new MenuModel(PackIconKind.Settings, "Paramètre" , typeof(Views.Settings)),
             };
+        }
+       
+        public MenuModel SelectedMenuItem
+        {
+            get => _selectedMenuItem;
+            set
+            {
+                if (SetProperty(ref _selectedMenuItem, value))
+                {
+                    if (value != null)
+                        NavigateToCommand.Execute(value);
+                }
+            }
         }
 
         [RelayCommand]

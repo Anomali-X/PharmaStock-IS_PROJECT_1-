@@ -35,19 +35,15 @@
                     <TextBlock Margin="0 20" HorizontalAlignment="Center" VerticalAlignment="Center"  Foreground="#12513f" Text="PharmaStock" FontSize="20"  FontFamily="Times New roman" FontStyle="Italic" FontWeight="DemiBold" />
                 </StackPanel>
                
-                <ListView ItemsSource="{Binding MenuModels}"  Margin="0 60"  HorizontalAlignment="Left" Background="Transparent" BorderBrush="Transparent">
+                <ListView ItemsSource="{Binding MenuModels}"  SelectedItem="{Binding SelectedMenuItem}" Margin="0 60"  HorizontalAlignment="Left" Background="Transparent" BorderBrush="Transparent">
                     <ListView.ItemTemplate>
                         <DataTemplate>
-                            <Button Command="{Binding DataContext.NavigateToCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                            CommandParameter="{Binding}"
-                                   Style="{StaticResource BoutonStylé}" 
-                                    Foreground="Black"   
-                            >
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                                    <materialDesign:PackIcon Kind="{Binding IconKind}"  Foreground="#12513f" Width="24" Height="24" />
-                                    <TextBlock Text="{Binding Title}" Margin="20,0,0,0"/>
+                           
+                                <StackPanel VerticalAlignment="Center" Width="175" Height="30" Background="Transparent" Orientation="Horizontal" HorizontalAlignment="Left">
+                                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="{Binding IconKind}"  Foreground="#12513f" Width="24" Height="24" />
+                                    <TextBlock FontSize="15" VerticalAlignment="Center" Text="{Binding Title}" Margin="20,0,0,0"/>
                                 </StackPanel>
-                            </Button>
+                            
                         </DataTemplate>
                     </ListView.ItemTemplate>
 
@@ -61,14 +57,13 @@
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListViewItem">
                                         <Border x:Name="Bd"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="5">
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="5">
                                             <ContentPresenter Margin="5"/>
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter TargetName="Bd" Property="Background" Value="#D0F0E0" />
-                                               
                                             </Trigger>
                                             <Trigger Property="IsSelected" Value="True">
                                                 <Setter TargetName="Bd" Property="Background" Value="#D0F0E0"/>
