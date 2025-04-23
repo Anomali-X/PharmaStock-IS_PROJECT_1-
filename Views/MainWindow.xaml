@@ -17,15 +17,22 @@
     </Window.DataContext>
 
     <Border Background="#ececec" CornerRadius="20" >
+        <Border.Effect>
+            <DropShadowEffect Color="Black"
+                          BlurRadius="10"
+                          Direction="20"
+                          ShadowDepth="1"
+                          Opacity="0.5"/>
+        </Border.Effect>
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition MaxWidth="200"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <Grid Grid.Column="0" Background="#237e57" >
+            <Grid Grid.Column="0" Background="White" >
                 <StackPanel Orientation="Vertical" >
-                    <TextBlock Margin="0 20" HorizontalAlignment="Center" VerticalAlignment="Center"  Foreground="#31eeb9" Text="PharmaStock" FontSize="20"  FontFamily="Times New roman" FontStyle="Italic" FontWeight="DemiBold" />
+                    <TextBlock Margin="0 20" HorizontalAlignment="Center" VerticalAlignment="Center"  Foreground="#12513f" Text="PharmaStock" FontSize="20"  FontFamily="Times New roman" FontStyle="Italic" FontWeight="DemiBold" />
                 </StackPanel>
                
                 <ListView ItemsSource="{Binding MenuModels}"  Margin="0 60"  HorizontalAlignment="Left" Background="Transparent" BorderBrush="Transparent">
@@ -34,7 +41,7 @@
                             <Button Command="{Binding DataContext.NavigateToCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                             CommandParameter="{Binding}"
                                    Style="{StaticResource BoutonStylé}" 
-                                    Foreground="White"   
+                                    Foreground="Black"   
                             >
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                                     <materialDesign:PackIcon Kind="{Binding IconKind}"  Foreground="#12513f" Width="24" Height="24" />
@@ -60,7 +67,7 @@
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Bd" Property="Background" Value="#31eeb9" />
+                                                <Setter TargetName="Bd" Property="Background" Value="#D0F0E0" />
                                                
                                             </Trigger>
                                             <Trigger Property="IsSelected" Value="True">
