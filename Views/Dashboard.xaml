@@ -3,12 +3,122 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
       xmlns:local="clr-namespace:PharmaStock_1._0.Views"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="Dashboard">
 
-    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-        <TextBlock Text="Dashboard" Foreground="Green" />
+    <Grid>
+        
+        
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition MaxWidth="250"/>
+        </Grid.ColumnDefinitions>
+
+        <Grid Grid.Column="0" >
+            <Grid.RowDefinitions>
+                <RowDefinition Height="150" />
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+
+                <Border  Margin="5 0" Grid.Column="0" Background="#26a69a" CornerRadius="20">
+                    <StackPanel>
+                        <TextBlock Foreground="White" Margin="20 10" TextWrapping="Wrap" Text="Total Stock/j" FontSize="18" />
+                        <TextBlock
+    Foreground="White" Margin="20 10" TextWrapping="Wrap" Text="200" FontSize="25"
+    HorizontalAlignment="Center" 
+ />
+                    </StackPanel>
+
+                    <Border.Effect>
+                        <DropShadowEffect Color="Gray"
+                            BlurRadius="5"
+                            Direction="20"
+                            ShadowDepth="0.7"
+                            Opacity="0.5"/>
+                    </Border.Effect>
+                </Border>
+
+                <Border  Grid.Column="1" Margin="5 0" Background="#11b790"  CornerRadius="20">
+                    
+                    <StackPanel>
+                        <TextBlock Foreground="White" Margin="20 10" TextWrapping="Wrap" Text="Moyenne Stock/j" FontSize="18" />
+                        <TextBlock
+                        Foreground="White" Margin="20 10" TextWrapping="Wrap" Text="200" FontSize="25"
+                                HorizontalAlignment="Center" 
+                             />
+                    </StackPanel>
+
+                    <Border.Effect>
+                        <DropShadowEffect Color="#e8e8e8"
+                           BlurRadius="6"
+                           Direction="20"
+                           ShadowDepth="0.7"
+                           Opacity="0.5"/>
+                    </Border.Effect>
+                </Border>
+                <Border Margin="5 0" Grid.Column="2" Background="#77cb79" CornerRadius="20">
+                    <StackPanel>
+                        <TextBlock Foreground="White" Margin="20 10" TextWrapping="Wrap" Text="Total Vente/j" FontSize="18" />
+                        <TextBlock
+                            Foreground="White" Margin="20 10" TextWrapping="Wrap" Text="200" FontSize="25"
+                            HorizontalAlignment="Center" 
+                         />
+                    </StackPanel>
+                    <Border.Effect>
+                        <DropShadowEffect Color="#e8e8e8"
+                            BlurRadius="6"
+                            Direction="20"
+                            ShadowDepth="0.7"
+                            Opacity="0.5"/>
+                    </Border.Effect>
+                </Border>
+               
+            </Grid>
+            
+            <Border CornerRadius="15" Grid.Row="1" Background="White" Margin="0 15">
+                <lvc:CartesianChart Series="{Binding Series}" 
+                 XAxes="{Binding XAxes}" 
+                 YAxes="{Binding YAxes}"/>
+                <Border.Effect>
+                    <DropShadowEffect Color="#e8e8e8"
+                         BlurRadius="5"
+                         Direction="20"
+                         ShadowDepth="0.7"
+                         Opacity="0.5"/>            
+                </Border.Effect>
+            </Border>
+        </Grid>
+
+        <ListView Grid.Column="1" Background="White" BorderThickness="0" Margin="10, 0, 0, 0">
+            <ListView.Template>
+                <ControlTemplate TargetType="ListView">
+                    <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="15"
+                    Padding="5">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#e8e8e8"
+                                 BlurRadius="5"
+                                 Direction="20"
+                                 ShadowDepth="0.7"
+                                 Opacity="0.5"/>
+                        </Border.Effect>
+                    </Border>
+                </ControlTemplate>
+            </ListView.Template>
+        </ListView>   
     </Grid>
+
+    
 </Page>
