@@ -7,7 +7,7 @@
         xmlns:wpfx="http://schemas.xceed.com/wpf/xaml/toolkit"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         mc:Ignorable="d"
-        
+
         Background="Transparent"
         Title="PharmaStock" Height="600" Width="900">
 
@@ -15,7 +15,7 @@
         <local:MainViewModel/>
     </Window.DataContext>
 
-    <Border Background="#ececec" CornerRadius="20" >
+    <Border Background="#ececec"  >
         <Border.Effect>
             <DropShadowEffect Color="Black"
                           BlurRadius="10"
@@ -83,6 +83,11 @@
                 </Grid.RowDefinitions>
 
                 <Grid Grid.Row="0" >
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Left" >
+                        <materialDesign:PackIcon HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10 0" Kind="{Binding Icone}" />
+                        <TextBlock VerticalAlignment="Center" Text="{Binding Titre}" FontSize="18" />
+                    </StackPanel>
+
                     <Border HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Row="0" Background="White" CornerRadius="10" Padding="10" Height="40" Width="300">
                         <Grid>
                             <wpfx:WatermarkTextBox Background="Transparent"
@@ -108,12 +113,12 @@
                         </Border>
                         <Border Background="#12513f" Width="30" Height="30" CornerRadius="50" Margin="0,0,15,0">
                             <materialDesign:PackIcon  HorizontalAlignment="Center"
-                            VerticalAlignment="Center" Kind="User" Foreground="White"/>
+                            VerticalAlignment="Center" Kind="ExitToApp" Foreground="White"/>
                         </Border>
                     </StackPanel>
                 </Grid>
 
-                <Frame Grid.Row="1" x:Name="frame"  NavigationUIVisibility="Hidden"  />
+                <Frame Padding="20 20" Grid.Row="1" x:Name="frame"  NavigationUIVisibility="Hidden"  />
 
             </Grid>
            
