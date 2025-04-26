@@ -7,8 +7,7 @@
         xmlns:wpfx="http://schemas.xceed.com/wpf/xaml/toolkit"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         mc:Ignorable="d"
-        WindowStyle="none"
-        AllowsTransparency="true"
+        
         Background="Transparent"
         Title="PharmaStock" Height="600" Width="900">
 
