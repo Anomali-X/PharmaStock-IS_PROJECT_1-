@@ -1,0 +1,121 @@
+﻿using PharmaStock_1._0.Models;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using static PharmaStock_1._0.Views.Stock;
+
+namespace PharmaStock_1._0.Services
+{
+    internal class ServiceMedico
+    {
+        private readonly DatabaseService _databaseService;
+
+        public ServiceMedico(DatabaseService databaseService)
+        {
+            _databaseService = databaseService;
+        }
+
+        public List<Medicament> GetMedicament()
+        {
+            List<Medicament> l_medoc = new List<Medicament>();
+
+            using (var connexion = _databaseService.GetConnection())
+            using (var cmd = connexion.CreateCommand())
+            {
+                cmd.CommandText = "SELECT * FROM MEDICAMENT";
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        l_medoc.Add(new Medicament
+                        {
+                            IdMedicament = reader.GetInt32(0),
+                            Nom = reader.GetString(1),
+                            Stock = reader.GetInt16(2),
+                            Seuil = reader.GetInt32(3),
+                        });
+                    }
+                }
+            }
+         return l_medoc;
+        }
+
+        public Medicament GetMedocPerId(int id)
+        {
+            Medicament medoc = new Medicament();
+
+            using (var connexion = _databaseService.GetConnection())
+            using (var cmd = connexion.CreateCommand())
+            {
+                cmd.CommandText = "SELECT * FROM Medicament WHERE id_medicament = @id";
+                cmd.Parameters.AddWithValue("@id", id);
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        medoc.IdMedicament = reader.GetInt32(0);
+                        medoc.Nom = reader.GetString(1);
+                        medoc.Stock = reader.GetInt16(2);
+                        medoc.Description = reader.GetString(3);
+                    }
+                }
+            }
+
+            return medoc;
+        }
+
+        public void AddMedoc(Medicament medoc)
+        {
+            using (var connexion = _databaseService.GetConnection())
+            {
+                connexion.Open();
+
+                using (var cmd = connexion.CreateCommand())
+                {
+                    cmd.CommandText = @"INSERT INTO Medicament (nom, stock, seuil) VALUES (@nom, @stock, @seuil)";
+
+                    cmd.Parameters.AddWithValue("@nom", medoc.Nom);
+                    cmd.Parameters.AddWithValue("@stock", medoc.Stock);
+                    cmd.Parameters.AddWithValue("@seuil", medoc.Seuil);
+
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            
+        }
+
+        public void UpdateMedico(Medicament medoc)
+        {
+            using (var connexion = _databaseService.GetConnection())
+            using (var cmd = connexion.CreateCommand())
+            {
+                cmd.CommandText = @"UPDATE Medicament SET nom = @nom, stock = @stock, seuil = @seuil WHERE id_medicament = @id";
+
+                cmd.Parameters.AddWithValue("@nom", medoc.Nom);
+                cmd.Parameters.AddWithValue("@stock", medoc.Stock);
+                cmd.Parameters.AddWithValue("@seuil", medoc.Seuil);
+                cmd.Parameters.AddWithValue("@id", medoc.IdMedicament);
+
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public void RemoveMedoc(Medicament medoc)
+        {
+            using (var connexion = _databaseService.GetConnection())
+            using (var cmd = connexion.CreateCommand())
+            {
+                cmd.CommandText = @"DELETE FROM Medicament WHERE id_medicament = @id";
+                cmd.Parameters.AddWithValue("@id", medoc.IdMedicament);
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+      
+    }
+}

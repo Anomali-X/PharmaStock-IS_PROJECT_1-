@@ -9,9 +9,11 @@ namespace PharmaStock_1._0.Models
 {
    public class Medicament
     {
-        public int IdMdicament { get; set; }
+        public int IdMedicament { get; set; }
         public string Nom { get; set; }
         public int Stock { get; set; }
-        public string Description { get; set; }
+        public string Description { get; set; } = "";
+        public int Seuil { get; set; }
+
     }
 }

@@ -32,6 +32,12 @@
                 
             </Setter>
         </Style>
-        
+        <Style x:Key="StyleInput" TargetType="Border">
+            <Setter Property="Width" Value="175"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Background" Value="#e8e8e8"/>
+            <Setter Property="Padding" Value="10,0,10,0" />
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
     </Application.Resources>
 </Application>
