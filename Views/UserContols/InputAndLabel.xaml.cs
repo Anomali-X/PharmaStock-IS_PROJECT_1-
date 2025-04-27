@@ -8,31 +8,27 @@ namespace PharmaStock_1._0.Views.UserContols
         public InputAndLabel()
         {
             InitializeComponent();
+            this.DataContext = this;
         }
 
-
         public static readonly DependencyProperty ValueProperty =
-            DependencyProperty.Register(nameof(Value), typeof(string), typeof(InputAndLabel), new PropertyMetadata(string.Empty));
+        DependencyProperty.Register(nameof(Value), typeof(string), typeof(InputAndLabel), new FrameworkPropertyMetadata(
+         string.Empty, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
-        private string label;
+        public static readonly DependencyProperty LabelProperty =
+            DependencyProperty.Register(nameof(Label), typeof(string), typeof(InputAndLabel), new PropertyMetadata(string.Empty));
 
         public string Label
         {
-            get { return label; }
-            set { 
-                label = value; 
-                InputTb.Text = label;
-            }
+            get => (string)GetValue(LabelProperty);
+            set => SetValue(LabelProperty, value);
         }
-
-        private string value;
 
         public string Value
         {
             get => (string)GetValue(ValueProperty);
-            set { SetValue(ValueProperty, value); }
+            set => SetValue(ValueProperty, value);
         }
-
-
     }
 }
+
