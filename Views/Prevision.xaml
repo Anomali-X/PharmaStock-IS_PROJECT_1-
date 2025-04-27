@@ -22,25 +22,50 @@
         <Border Grid.Row="0" CornerRadius="20" Background="White">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition />
+                    <ColumnDefinition Width="200"/>
                     <ColumnDefinition Width="10" />
-                    <ColumnDefinition/>
+                    <ColumnDefinition Width="200"/>
                     <ColumnDefinition Width="10" />
                     <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
 
 
-                <StackPanel Grid.Row="0">
+                <StackPanel Grid.Row="0" HorizontalAlignment="Left" Margin="10 , 0, 0, 0">
                     <Label Content="Médicaments" FontSize="15"/>
-                        <ComboBox Background="#12513F">
-                            <ComboBoxItem Content="Paracétamol"/>
-                            <ComboBoxItem Content="Paracétamol"/>
-                            <ComboBoxItem Content="Paracétamol"/>
-                        </ComboBox>
-                    
+                    <ComboBox Background="#12513F" Width="175" Height="30">
+                        <ComboBoxItem Content="Paracétamol"/>
+                        <ComboBoxItem Content="Paracétamol"/>
+                        <ComboBoxItem Content="Paracétamol"/>
+                    </ComboBox>
                 </StackPanel>
-                <UserControls:InputAndLabel  Grid.Column="2" Label="Médicament" />
-                <UserControls:InputAndLabel  Grid.Column="4" Label="Médicament" />
+                <StackPanel Margin="10" Grid.Column="2" HorizontalAlignment="Left">
+                    <TextBlock Text="Demande/j" FontSize="16" />
+                    <Border Style="{StaticResource StyleInput}">
+                        <TextBox VerticalAlignment="Center" Text="{Binding NomMed, UpdateSourceTrigger=PropertyChanged}" Background="Transparent" BorderThickness="0"/>
+                    </Border>
+                </StackPanel>
+                <Grid Grid.Column="4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition Width="5"/>
+                        <ColumnDefinition/>
+
+                    </Grid.ColumnDefinitions>
+                    
+                    <StackPanel Margin="10"  Grid.Column="0" HorizontalAlignment="Left">
+                        <TextBlock Text="Jour" FontSize="16" />
+                        <Border Style="{StaticResource StyleInput}" Width="50">
+                            <TextBox VerticalAlignment="Center" Text="{Binding NomMed, UpdateSourceTrigger=PropertyChanged}" Background="Transparent" BorderThickness="0"/>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Margin="10" Grid.Column="2"  HorizontalAlignment="Left">
+                        <TextBlock Text="Appovisionnement" FontSize="16" />
+                        <Border Style="{StaticResource StyleInput}">
+                            <TextBox VerticalAlignment="Center" Text="{Binding NomMed, UpdateSourceTrigger=PropertyChanged}" Background="Transparent" BorderThickness="0"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+                
 
 
             </Grid>

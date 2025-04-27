@@ -58,7 +58,7 @@
                 <Button Grid.Row="2" Content="Ajouter" 
                         Width="150" Height="35" FontSize="16" 
                         HorizontalAlignment="Left" Margin="10, 20, 0, 0"
-                        Background="#12513f" Foreground="White" Command="{Binding AddMedocCommand}">
+                        Background="#12513f" Foreground="White" Command="{Binding EnregistrerMedocCommand}">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border Background="{TemplateBinding Background}"
@@ -142,8 +142,9 @@
                                     </Grid.ColumnDefinitions>
 
                                     <Button x:Name="modBtn" Content="Modifier" 
-                                    Tag="{Binding}" Command="{Binding UpdateMedocCommand}"
+                                    Tag="{Binding}" Command="{Binding DataContext.ModifyCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                     Width="auto" Height="auto"
+                                    CommandParameter="{Binding}" 
                                     Background="Transparent" Foreground="Blue"
                                     BorderThickness="0"/>
                                     <Button Grid.Column="1" 

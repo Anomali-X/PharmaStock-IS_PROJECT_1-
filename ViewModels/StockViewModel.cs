@@ -25,6 +25,9 @@ namespace PharmaStock_1._0.ViewModels
         private string nomMed;
 
         [ObservableProperty]
+        private bool isChange ;
+
+        [ObservableProperty]
         private Medicament selectMedoc;
 
         [ObservableProperty]
@@ -72,18 +75,53 @@ namespace PharmaStock_1._0.ViewModels
         }
 
         [RelayCommand]
-        private void UpdateMedoc()
+        private void Modify(Medicament medoc)
         {
-            var medoc = new Medicament()
+            if (medoc != null)
             {
-                Nom = NomMed,
-                Stock = Stock,
-                Seuil = Seuil,
-            };
+                IsChange = true;
+                SelectMedoc = medoc;
+                NomMed = medoc.Nom;
+                Stock = medoc.Stock;
+                Seuil = medoc.Seuil;
+            }
 
-            medicamentService.UpdateMedico(medoc);
-            LoadMedicaments();
         }
+
+        [RelayCommand]
+        private void EnregistrerMedoc()
+        {
+            if (IsChange)
+            {
+                SelectMedoc.Nom = NomMed;
+                SelectMedoc.Stock = Stock;
+                SelectMedoc.Seuil = Seuil;
+
+                medicamentService.UpdateMedico(SelectMedoc);
+
+            }
+            else
+            {
+                var medoc = new Medicament()
+                {
+                    Nom = NomMed,
+                    Stock = Stock,
+                    Seuil = Seuil,
+                };
+
+                medicamentService.AddMedoc(medoc);
+            }
+
+            
+            LoadMedicaments();
+
+            NomMed = string.Empty;
+            Stock = 0;
+            Seuil = 0;
+            IsChange = false;
+            SelectMedoc = null;
+        }
+
 
         [RelayCommand]
         private void Delete()
@@ -91,6 +129,8 @@ namespace PharmaStock_1._0.ViewModels
            
             medicamentService.RemoveMedoc(SelectMedoc);
             LoadMedicaments();
+
+            SelectMedoc = null;
         }
 
     }
