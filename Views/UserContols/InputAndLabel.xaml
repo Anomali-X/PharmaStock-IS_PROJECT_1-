@@ -12,7 +12,7 @@
             <RowDefinition />
         </Grid.RowDefinitions>
         <TextBlock x:Name="InputTb" Text="{Binding Label}" FontSize="16" Height="30" />
-        <TextBox Grid.Row="1" Width="250" HorizontalAlignment="Left" Text="{Binding Value}">
+        <TextBox Grid.Row="1" Width="250" HorizontalAlignment="Left" Text="{Binding Value}" FontSize="16" Padding="5">
             <TextBox.Style>
                 <Style TargetType="TextBox">
                     <Setter Property="Template">
@@ -20,6 +20,7 @@
                             <ControlTemplate TargetType="TextBox">
                                 <Border Background="White" BorderBrush="Black"
                                         BorderThickness="2" CornerRadius="10">
+                                    <ScrollViewer x:Name="PART_ContentHost" />
                                 </Border>
                             </ControlTemplate>
                         </Setter.Value>
