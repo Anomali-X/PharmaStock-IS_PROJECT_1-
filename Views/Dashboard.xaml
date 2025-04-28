@@ -14,7 +14,7 @@ xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCor
         
         <Grid.ColumnDefinitions>
             <ColumnDefinition />
-            <ColumnDefinition MaxWidth="250"/>
+            <ColumnDefinition MaxWidth="300"/>
         </Grid.ColumnDefinitions>
 
         <Grid Grid.Column="0" >
@@ -27,7 +27,7 @@ xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCor
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition />
                     <ColumnDefinition />
-                    <ColumnDefinition />
+                    
                 </Grid.ColumnDefinitions>
 
                 <Border  Margin="5 0" Grid.Column="0" Background="#26a69a" CornerRadius="20">
@@ -93,27 +93,28 @@ xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCor
             </Border>
         </Grid>
 
-        <Border Grid.Column="1" CornerRadius="15" Background="White" Margin="10, 0, 0, 0" MaxWidth="250">
+        <Border Grid.Column="1" CornerRadius="15" Background="White" Margin="10, 0, 0, 0" >
             <StackPanel Margin="20" Width="auto">
                 <TextBlock Text="Medicament en dessous du seuil:" Height="auto" 
                            TextWrapping="Wrap" FontSize="18"/>
                 <ListView x:Name="ListeSousSeuil" ItemsSource="{Binding ListeSous}" BorderThickness="0" IsManipulationEnabled="False">
                     <ListView.ItemTemplate>
                         <DataTemplate>
+                            <Border Background="#FAFAFA" CornerRadius="10" Margin="5" Padding="10" VerticalAlignment="Center" HorizontalAlignment="Center" BorderBrush="RED" BorderThickness="1">
 
-                            <Grid Height="30" Background="White" >
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="95" />
-                                    <ColumnDefinition Width="90" />
-                                </Grid.ColumnDefinitions>
-                                
-                                <TextBlock FontSize="16" Text="{Binding Name}" 
+                                <Grid  HorizontalAlignment="Center" VerticalAlignment="Center" >
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="90" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock FontSize="16" Text="{Binding Name}" 
                                            HorizontalAlignment="Left" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" FontSize="16" 
+                                    <TextBlock Grid.Column="1" FontSize="16" 
                                            Text="{Binding Stocks}" HorizontalAlignment="Right"
                                            VerticalAlignment="Center" Foreground="Red"/>
-                            </Grid>
-                                
+                                </Grid>
+                            </Border>
                         </DataTemplate>
                     </ListView.ItemTemplate>
 

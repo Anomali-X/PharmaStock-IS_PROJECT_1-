@@ -43,7 +43,7 @@
                     </Border>
                 </StackPanel>
                 <StackPanel Margin="10" Grid.Column="1" Grid.Row="1" HorizontalAlignment="Left">
-                    <TextBlock Text="Description" FontSize="16" />
+                    <TextBlock Text="Seuil" FontSize="16" />
                     <Border Style="{StaticResource StyleInput}">
                         <TextBox VerticalAlignment="Center" Text="{Binding Seuil, UpdateSourceTrigger=PropertyChanged}" Background="Transparent" BorderThickness="0"/>
                     </Border>
