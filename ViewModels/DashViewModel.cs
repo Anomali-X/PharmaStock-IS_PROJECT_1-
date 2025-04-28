@@ -13,16 +13,15 @@ namespace PharmaStock_1._0.ViewModels
     public partial class DashViewModel : ObservableObject
     {
         public DashViewModel() {
-            Series = new ISeries[]
+            Series = new ISeries[]  
                 {
                      new LineSeries<double>
                     {
                          Values = new List<double> { 3, 5, 2, 8, 6 },
-                         Name = "Ventes"
+                         Name = "Jours"
                      }
                 };
 
-            Labels = new[] { "Jan", "Fév", "Mars", "Avr", "Mai" };
 
             YAxes = new Axis[]
         {

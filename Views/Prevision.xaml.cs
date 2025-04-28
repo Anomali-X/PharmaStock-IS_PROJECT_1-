@@ -1,4 +1,5 @@
-﻿using System;
+﻿using PharmaStock_1._0.ViewModels;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -23,6 +24,7 @@ namespace PharmaStock_1._0.Views
         public Prevision()
         {
             InitializeComponent();
+            DataContext = new PrevisionViewModel();
         }
     }
 }

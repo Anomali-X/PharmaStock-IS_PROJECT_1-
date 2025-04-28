@@ -9,7 +9,7 @@ namespace PharmaStock_1._0.Services
 {
     public class DatabaseService
     {
-        private string _connectionString = "Data Source=pharmacies.db";
+        private string _connectionString = "Data Source=pharmacie2.db";
         public DatabaseService()
         {
             InitializeDatabase();
@@ -38,7 +38,7 @@ namespace PharmaStock_1._0.Services
                    
                     CREATE TABLE IF NOT EXISTS Medicament ( 
                     id_medicament INTEGER PRIMARY KEY AUTOINCREMENT,
-                    nom TEXT NOT NULL,
+                    nom TEXT NOT NULL UNIQUE ,
                     stock INTEGER NOT NULL,
                     seuil INTEGER NOT NULL,
                     description TEXT);

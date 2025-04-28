@@ -51,11 +51,10 @@
                     <TextBlock Text="Stocks" FontSize="16" />
                     <Border Style="{StaticResource StyleInput}">
                         <TextBox VerticalAlignment="Center" Text="{Binding Stock, UpdateSourceTrigger=PropertyChanged}" Background="Transparent" BorderThickness="0"  />
-
                     </Border>
                 </StackPanel>
 
-                <Button Grid.Row="2" Content="Ajouter" 
+                <Button Grid.Row="2" Content="Enregistrer" 
                         Width="150" Height="35" FontSize="16" 
                         HorizontalAlignment="Left" Margin="10, 20, 0, 0"
                         Background="#12513f" Foreground="White" Command="{Binding EnregistrerMedocCommand}">
@@ -77,56 +76,56 @@
               ItemsSource="{Binding Medicaments}"
               SelectedItem="{Binding SelectMedoc}"
               RowBackground="White" GridLinesVisibility="Horizontal"
-              HeadersVisibility="Column" ColumnHeaderHeight="45"
-              RowHeight="30" FontSize="14"
+              HeadersVisibility="Column" ColumnHeaderHeight="50"
+              RowHeight="50" FontSize="14"
               CanUserAddRows="False"  IsReadOnly="True"
               BorderThickness="0" Margin="0, 10, 0, 10">
                 <DataGrid.Columns>
                     <DataGridTemplateColumn Header="Nom de Produit" Width="*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding Nom}" />
+                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Nom}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                         <DataGridTemplateColumn.CellEditingTemplate>
                             <DataTemplate>
-                                <TextBox Text="{Binding Nom}" />
+                                <TextBox HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Nom}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellEditingTemplate>
                     </DataGridTemplateColumn>
                     <DataGridTemplateColumn Header="Stocks" Width="*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding Stock}" />
+                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Stock}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                         <DataGridTemplateColumn.CellEditingTemplate>
                             <DataTemplate>
-                                <TextBox Text="{Binding Stock}" />
+                                <TextBox HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Stock}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellEditingTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="Seuil critique" Width="*">
+                    <DataGridTemplateColumn  Header="Seuil critique" Width="*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding Seuil}" />
+                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Seuil}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                         <DataGridTemplateColumn.CellEditingTemplate>
                             <DataTemplate>
-                                <TextBox Text="{Binding Seuil}" />
+                                <TextBox HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Seuil}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellEditingTemplate>
                     </DataGridTemplateColumn>
                     <DataGridTemplateColumn Header="Etat" Width="*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock Text="Bon" />
+                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Etat}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                         <DataGridTemplateColumn.CellEditingTemplate>
                             <DataTemplate>
-                                <TextBox Text="Bon" />
+                                <TextBox HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Etat}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellEditingTemplate>
                     </DataGridTemplateColumn>
@@ -137,6 +136,7 @@
                             <DataTemplate>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>

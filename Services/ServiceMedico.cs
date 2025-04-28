@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Data.SQLite;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -60,7 +62,7 @@ namespace PharmaStock_1._0.Services
                     {
                         medoc.IdMedicament = reader.GetInt32(0);
                         medoc.Nom = reader.GetString(1);
-                        medoc.Stock = reader.GetInt16(2);
+                        medoc.Stock = reader.GetInt32(2);
                         medoc.Description = reader.GetString(3);
                     }
                 }
@@ -77,13 +79,28 @@ namespace PharmaStock_1._0.Services
 
                 using (var cmd = connexion.CreateCommand())
                 {
-                    cmd.CommandText = @"INSERT INTO Medicament (nom, stock, seuil) VALUES (@nom, @stock, @seuil)";
+                    using (var checkCmd = connexion.CreateCommand())
+                    {
+                        checkCmd.CommandText = @"SELECT COUNT(*) FROM Medicament WHERE nom = @nom";
+                        checkCmd.Parameters.AddWithValue("@nom", medoc.Nom);
 
-                    cmd.Parameters.AddWithValue("@nom", medoc.Nom);
-                    cmd.Parameters.AddWithValue("@stock", medoc.Stock);
-                    cmd.Parameters.AddWithValue("@seuil", medoc.Seuil);
+                        var count = (long)checkCmd.ExecuteScalar();
+                        if (count > 0)
+                        {
+                            Debug.WriteLine($"Le médicament {medoc.Nom} existe déjà dans la base.");
+                            return; 
+                        }
+                    }
 
-                    cmd.ExecuteNonQuery();
+                    using (var comd = connexion.CreateCommand())
+                    {
+                        comd.CommandText = @"INSERT INTO Medicament (nom, stock, seuil) VALUES (@nom, @stock, @seuil)";
+                        comd.Parameters.AddWithValue("@nom", medoc.Nom);
+                        comd.Parameters.AddWithValue("@stock", medoc.Stock);
+                        comd.Parameters.AddWithValue("@seuil", medoc.Seuil);
+
+                        comd.ExecuteNonQuery();
+                    }
                 }
             }
             

@@ -9,7 +9,7 @@
         mc:Ignorable="d"
 
         Background="Transparent"
-        Title="PharmaStock" Height="600" Width="900">
+        Title="PharmaStock" Height="600" Width="1300">
 
     <Window.DataContext>
         <local:MainViewModel/>

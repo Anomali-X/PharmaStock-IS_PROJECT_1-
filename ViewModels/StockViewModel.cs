@@ -1,7 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using PharmaStock_1._0.Models;
 using PharmaStock_1._0.Services;
+using PharmaStock_1._0.Views;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -34,7 +36,14 @@ namespace PharmaStock_1._0.ViewModels
         private int stock;
 
         [ObservableProperty]
+        private string etat;
+
+        [ObservableProperty]
         private string descri;
+
+        private ObservableCollection<Medicament> staticMedicament = new();
+
+        private bool isClicked = false;
 
         [ObservableProperty]
         private int seuil;
@@ -42,6 +51,32 @@ namespace PharmaStock_1._0.ViewModels
         public StockViewModel(){
             var databaseService = new DatabaseService();
             medicamentService = new ServiceMedico(databaseService);
+
+            staticMedicament = new ObservableCollection<Medicament>()
+            {
+                new Medicament("Paracétamol", 150,20),
+                new Medicament("Efferalgan", 220,15),
+                new Medicament("Vitamine C", 125,30),
+                new Medicament("Vitamine D", 75,10),
+                new Medicament("Smecta", 140,20),
+                new Medicament("Doliprane", 250,40),
+                new Medicament("Amoxicyline", 200,35),
+                new Medicament("Fervex", 80,15),
+                new Medicament("Pertamol", 100,20),
+            };
+            foreach (var item in staticMedicament)
+            {
+                try
+                {
+                    medicamentService.AddMedoc(item);
+                }
+                catch
+                {
+
+                }
+            }
+            
+            isClicked = false;
             LoadMedicaments();
         }
 
@@ -52,21 +87,45 @@ namespace PharmaStock_1._0.ViewModels
             var list = medicamentService.GetMedicament();
             foreach (var m in list)
             {
-                Medicaments.Add(m);
+                if(m.Stock <= m.Seuil)
+                {
+                    m.Etat = "Critique";
+                }
+                else
+                {
+                    m.Etat = "Bon";
+                }
+
+                try
+                {
+                    Medicaments.Add(m);
+                }
+                catch
+                {
+
+                }
+
+
             }
+
+            
         }
 
         [RelayCommand]
         private void AddMedoc()
         {
-            var medoc = new Medicament()
+            try
             {
-                Nom = NomMed,
-                Stock = Stock,
-                Seuil = Seuil,
-            };
+                var medoc = new Medicament()
+                {
+                    Nom = NomMed,
+                    Stock = Stock,
+                    Seuil = Seuil,
+                };
 
-            medicamentService.AddMedoc(medoc);
+                medicamentService.AddMedoc(medoc);
+            }
+            catch { }
             LoadMedicaments();
 
             NomMed = string.Empty;
@@ -85,7 +144,6 @@ namespace PharmaStock_1._0.ViewModels
                 Stock = medoc.Stock;
                 Seuil = medoc.Seuil;
             }
-
         }
 
         [RelayCommand]
@@ -131,6 +189,17 @@ namespace PharmaStock_1._0.ViewModels
             LoadMedicaments();
 
             SelectMedoc = null;
+        }
+
+        [RelayCommand]
+        private async void Predire()
+        {
+            isClicked = true;
+            WeakReferenceMessenger.Default.Send(new SendValue(SelectMedoc, isClicked));
+
+            await Task.Delay(100);
+
+            RouteService.Navigate(new Prevision());
         }
 
     }
