@@ -43,7 +43,71 @@ namespace PharmaStock_1._0.Services
                     }
                 }
             }
-         return l_medoc;
+            return l_medoc;
+        }
+
+        public List<string> GetMedicamentName()
+        {
+            List<string> l_medoc = new List<string>();
+
+            using (var connexion = _databaseService.GetConnection())
+            using (var cmd = connexion.CreateCommand())
+            {
+                cmd.CommandText = "SELECT nom FROM MEDICAMENT ";
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        l_medoc.Add(reader.GetString(0));
+                    }
+                }
+            }
+            return l_medoc;
+        }
+
+        public List<double> GetMedicamentStock()
+        {
+            List<double> l_medoc = new List<double>();
+
+            using (var connexion = _databaseService.GetConnection())
+            using (var cmd = connexion.CreateCommand())
+            {
+                cmd.CommandText = "SELECT stock FROM MEDICAMENT ";
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        l_medoc.Add(reader.GetDouble(0));
+                    }
+                }
+            }
+            return l_medoc;
+        }
+
+        public List<NameAndStock> GetMedicamentNameAndStock()
+        {
+            List<NameAndStock> l_medoc = new List<NameAndStock>();
+
+            using (var connexion = _databaseService.GetConnection())
+            using (var cmd = connexion.CreateCommand())
+            {
+                cmd.CommandText = "SELECT nom,stock FROM MEDICAMENT WHERE stock<seuil";
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        l_medoc.Add(new NameAndStock
+                        {
+                            Name = reader.GetString(0),
+                            Stocks = reader.GetInt16(1)
+                        });
+                    }
+                }
+            }
+            return l_medoc;
         }
 
         public Medicament GetMedocPerId(int id)
@@ -133,6 +197,44 @@ namespace PharmaStock_1._0.Services
             }
         }
 
-      
+        public int GetTotalStock()
+        {
+            int total = 0;
+            using (var connexion = _databaseService.GetConnection())
+            using (var cmd = connexion.CreateCommand())
+            {
+                cmd.CommandText = "SELECT IFNULL(SUM(stock),0) FROM Medicament";
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        if (!reader.IsDBNull(0))
+                            total = reader.GetInt32(0);
+                    }
+                }
+            }
+            return total;
+        }
+
+        public int GetMedicamentsCount()
+        {
+            int compte = 0;
+            using (var connexion = _databaseService.GetConnection())
+            using (var cmd = connexion.CreateCommand())
+            {
+                cmd.CommandText = "SELECT IFNULL(COUNT(stock),0) FROM Medicament";
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        if (!reader.IsDBNull(0))
+                            compte = reader.GetInt32(0);
+                    }
+                }
+            }
+            return compte;
+        }
     }
 }

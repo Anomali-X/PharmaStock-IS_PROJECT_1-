@@ -32,11 +32,16 @@ xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCor
 
                 <Border  Margin="5 0" Grid.Column="0" Background="#26a69a" CornerRadius="20">
                     <StackPanel>
-                        <TextBlock Foreground="White" Margin="20 10" TextWrapping="Wrap" Text="Total Stock/j" FontSize="18" />
-                        <TextBlock
-    Foreground="White" Margin="20 10" TextWrapping="Wrap" Text="200" FontSize="25"
-    HorizontalAlignment="Center" 
- />
+                        <TextBlock Foreground="White" Margin="20 10" 
+                                   TextWrapping="Wrap" Text="Stock total" 
+                                   FontSize="18" />
+                        <TextBlock Name="stockTotalTB" Foreground="White" 
+                                   Margin="20 10" TextWrapping="Wrap" 
+                                   Text="{Binding StockTotal}" FontSize="25"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="Boites de medoc" Margin="20 10" 
+                                   Foreground="White" HorizontalAlignment="Center"
+                                   FontSize="15"/>
                     </StackPanel>
 
                     <Border.Effect>
@@ -51,11 +56,14 @@ xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCor
                 <Border  Grid.Column="1" Margin="5 0" Background="#11b790"  CornerRadius="20">
                     
                     <StackPanel>
-                        <TextBlock Foreground="White" Margin="20 10" TextWrapping="Wrap" Text="Moyenne Stock/j" FontSize="18" />
+                        <TextBlock Foreground="White" Margin="20 10" TextWrapping="Wrap" Text="Moyenne du stock" FontSize="18" />
                         <TextBlock
-                        Foreground="White" Margin="20 10" TextWrapping="Wrap" Text="200" FontSize="25"
-                                HorizontalAlignment="Center" 
-                             />
+                            Name="MoyenneStock"
+                            Foreground="White" Margin="20 10" TextWrapping="Wrap" Text="{Binding StockMoyenne}" FontSize="25"
+                            HorizontalAlignment="Center"/>
+                        <TextBlock Text="Boites/Medicament" Margin="20 10" 
+                                   Foreground="White" HorizontalAlignment="Center"
+                                   FontSize="15"/>
                     </StackPanel>
 
                     <Border.Effect>
@@ -66,58 +74,62 @@ xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCor
                            Opacity="0.5"/>
                     </Border.Effect>
                 </Border>
-                <Border Margin="5 0" Grid.Column="2" Background="#77cb79" CornerRadius="20">
-                    <StackPanel>
-                        <TextBlock Foreground="White" Margin="20 10" TextWrapping="Wrap" Text="Total Vente/j" FontSize="18" />
-                        <TextBlock
-                            Foreground="White" Margin="20 10" TextWrapping="Wrap" Text="200" FontSize="25"
-                            HorizontalAlignment="Center" 
-                         />
-                    </StackPanel>
-                    <Border.Effect>
-                        <DropShadowEffect Color="#e8e8e8"
-                            BlurRadius="6"
-                            Direction="20"
-                            ShadowDepth="0.7"
-                            Opacity="0.5"/>
-                    </Border.Effect>
-                </Border>
+                
                
             </Grid>
             
             <Border CornerRadius="15" Grid.Row="1" Background="White" Margin="0 15">
-                <lvc:CartesianChart Series="{Binding Series}" 
-                 XAxes="{Binding XAxes}" 
-                 YAxes="{Binding YAxes}"/>
+                <lvc:CartesianChart Name="BarChart"
+                                    Series="{Binding Series}" 
+                                    XAxes="{Binding XAxes}" 
+                                    YAxes="{Binding YAxes}"/>
                 <Border.Effect>
                     <DropShadowEffect Color="#e8e8e8"
-                         BlurRadius="5"
-                         Direction="20"
-                         ShadowDepth="0.7"
-                         Opacity="0.5"/>            
+                                      BlurRadius="5"
+                                      Direction="20"
+                                      ShadowDepth="0.7"
+                                      Opacity="0.5"/>            
                 </Border.Effect>
             </Border>
         </Grid>
 
-        <ListView Grid.Column="1" Background="White" BorderThickness="0" Margin="10, 0, 0, 0">
-            <ListView.Template>
-                <ControlTemplate TargetType="ListView">
-                    <Border Background="{TemplateBinding Background}"
-                    BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="15"
-                    Padding="5">
-                        <Border.Effect>
-                            <DropShadowEffect Color="#e8e8e8"
-                                 BlurRadius="5"
-                                 Direction="20"
-                                 ShadowDepth="0.7"
-                                 Opacity="0.5"/>
-                        </Border.Effect>
-                    </Border>
-                </ControlTemplate>
-            </ListView.Template>
-        </ListView>   
+        <Border Grid.Column="1" CornerRadius="15" Background="White" Margin="10, 0, 0, 0" MaxWidth="250">
+            <StackPanel Margin="20" Width="auto">
+                <TextBlock Text="Medicament en dessous du seuil:" Height="auto" 
+                           TextWrapping="Wrap" FontSize="18"/>
+                <ListView x:Name="ListeSousSeuil" ItemsSource="{Binding ListeSous}" BorderThickness="0" IsManipulationEnabled="False">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+
+                            <Grid Height="30" Background="White" >
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="95" />
+                                    <ColumnDefinition Width="90" />
+                                </Grid.ColumnDefinitions>
+                                
+                                <TextBlock FontSize="16" Text="{Binding Name}" 
+                                           HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" FontSize="16" 
+                                           Text="{Binding Stocks}" HorizontalAlignment="Right"
+                                           VerticalAlignment="Center" Foreground="Red"/>
+                            </Grid>
+                                
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+
+                    <ListView.Resources>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter Property="IsHitTestVisible" Value="False" />
+                            <Setter Property="Background" Value="White" />
+                            <Setter Property="Padding" Value="0" />
+                        </Style>
+                    </ListView.Resources>
+                </ListView>
+            </StackPanel>
+        </Border>
+
+         
     </Grid>
 
     
