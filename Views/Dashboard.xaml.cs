@@ -26,5 +26,10 @@ namespace PharmaStock_1._0.Views
             InitializeComponent();
             DataContext = new DashViewModel();
         }
+
+        private void ListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+
+        }
     }
 }

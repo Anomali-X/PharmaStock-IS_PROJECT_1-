@@ -7,7 +7,7 @@ using HarfBuzzSharp;
 
 namespace PharmaStock_1._0.Models
 {
-   public class Medicament
+    public class Medicament
     {
         public int IdMedicament { get; set; }
         public string Nom { get; set; }
@@ -16,4 +16,5 @@ namespace PharmaStock_1._0.Models
         public int Seuil { get; set; }
 
     }
+
 }
