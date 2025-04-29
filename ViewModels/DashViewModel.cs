@@ -9,6 +9,7 @@ using LiveChartsCore.SkiaSharpView;
 using PharmaStock_1._0.Services;
 using LiveChartsCore.SkiaSharpView.Painting;
 using PharmaStock_1._0.Models;
+using System.Collections.ObjectModel;
 
 namespace PharmaStock_1._0.ViewModels
 {
@@ -16,10 +17,36 @@ namespace PharmaStock_1._0.ViewModels
     public partial class DashViewModel : ObservableObject
     {
         private readonly ServiceMedico medicamentService;
+        private ObservableCollection<Medicament> staticMedicament = new();
+
         public DashViewModel() {
             // DATABASE
             var databaseService = new DatabaseService();
             medicamentService = new ServiceMedico(databaseService);
+
+            staticMedicament = new ObservableCollection<Medicament>()
+            {
+                new Medicament("Paracétamol", 150,20),
+                new Medicament("Efferalgan", 220,15),
+                new Medicament("Vitamine C", 125,30),
+                new Medicament("Vitamine D", 75,10),
+                new Medicament("Smecta", 140,20),
+                new Medicament("Doliprane", 250,40),
+                new Medicament("Amoxicyline", 200,35),
+                new Medicament("Fervex", 80,15),
+                new Medicament("Pertamol", 100,20),
+            };
+            foreach (var item in staticMedicament)
+            {
+                try
+                {
+                    medicamentService.AddMedoc(item);
+                }
+                catch
+                {
+
+                }
+            }
 
             var Stocks = medicamentService.GetMedicamentStock();
 
@@ -45,7 +72,9 @@ namespace PharmaStock_1._0.ViewModels
 
             // LES DEUX TEXTBOXS
             StockTotal = medicamentService.GetTotalStock();
-            StockMoyenne = medicamentService.GetTotalStock() / medicamentService.GetMedicamentsCount();
+            if (medicamentService.GetMedicamentsCount() > 0)
+                StockMoyenne = medicamentService.GetTotalStock() / medicamentService.GetMedicamentsCount();
+            else StockMoyenne = 0;
 
             // PRODUIT DANS LE SEUIL
 

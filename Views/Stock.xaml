@@ -6,7 +6,6 @@
       xmlns:vm="clr-namespace:PharmaStock_1._0.ViewModels"
       xmlns:local="clr-namespace:PharmaStock_1._0.Views"
       xmlns:converters="clr-namespace:PharmaStock_1._0.Services"
-      xmlns:UserControls="clr-namespace:PharmaStock_1._0.Views.UserContols"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="Stock">

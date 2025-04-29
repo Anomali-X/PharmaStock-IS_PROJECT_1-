@@ -41,7 +41,6 @@ namespace PharmaStock_1._0.ViewModels
         [ObservableProperty]
         private string descri;
 
-        private ObservableCollection<Medicament> staticMedicament = new();
 
         private bool isClicked = false;
 
@@ -51,30 +50,6 @@ namespace PharmaStock_1._0.ViewModels
         public StockViewModel(){
             var databaseService = new DatabaseService();
             medicamentService = new ServiceMedico(databaseService);
-
-            staticMedicament = new ObservableCollection<Medicament>()
-            {
-                new Medicament("Paracétamol", 150,20),
-                new Medicament("Efferalgan", 220,15),
-                new Medicament("Vitamine C", 125,30),
-                new Medicament("Vitamine D", 75,10),
-                new Medicament("Smecta", 140,20),
-                new Medicament("Doliprane", 250,40),
-                new Medicament("Amoxicyline", 200,35),
-                new Medicament("Fervex", 80,15),
-                new Medicament("Pertamol", 100,20),
-            };
-            foreach (var item in staticMedicament)
-            {
-                try
-                {
-                    medicamentService.AddMedoc(item);
-                }
-                catch
-                {
-
-                }
-            }
             
             isClicked = false;
             LoadMedicaments();

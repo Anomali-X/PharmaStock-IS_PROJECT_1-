@@ -5,8 +5,6 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
 
-      xmlns:UserControls="clr-namespace:PharmaStock_1._0.Views.UserContols"
-
       xmlns:local="clr-namespace:PharmaStock_1._0.Views"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
