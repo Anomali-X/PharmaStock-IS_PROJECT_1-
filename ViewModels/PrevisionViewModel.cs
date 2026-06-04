@@ -4,18 +4,14 @@ using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore;
 using PharmaStock_1._0.Models;
 using PharmaStock_1._0.Services;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LiveCharts.Configurations;
 using LiveChartsCore.SkiaSharpView.Painting;
 using SkiaSharp;
 using LiveChartsCore.Kernel;
 using CommunityToolkit.Mvvm.Messaging;
 using System.Diagnostics;
+using System.Windows;
 
 namespace PharmaStock_1._0.ViewModels
 {
@@ -38,15 +34,13 @@ namespace PharmaStock_1._0.ViewModels
         private int jour;
 
         [ObservableProperty]
-        private string resultat;
+        private string? resultat;
 
         [ObservableProperty]
-        private string height;
-
-
+        private string height = "0";
 
         [ObservableProperty]
-        private string bgresult;
+        private string bgresult = "#D0F0E0";
 
         [ObservableProperty]
         private int stock;
@@ -58,124 +52,104 @@ namespace PharmaStock_1._0.ViewModels
         private int jourAppro;
 
         [ObservableProperty]
-        private Medicament selectMedoc;
+        private Medicament? selectMedoc;
 
         [ObservableProperty]
         private ObservableCollection<StockModel> stocks = new();
 
-        public PrevisionViewModel() {
-            var databaseService = new DatabaseService();
-            medicamentService = new ServiceMedico(databaseService);
+        [ObservableProperty]
+        private ISeries[] series = System.Array.Empty<ISeries>();
 
-            LoadMedicaments(); 
+        public PrevisionViewModel()
+        {
+            medicamentService = new ServiceMedico(DatabaseService.Default);
+
+            LoadMedicaments();
 
             WeakReferenceMessenger.Default.Register<SendValue>(this, (r, m) =>
             {
-                Debug.WriteLine($"Réception du message avec : {m.Medicament?.Nom}, {m.IsClicked}");
                 isClicked = m.IsClicked;
                 if (m.Medicament != null)
-                    SelectMedoc = m.Medicament; 
-                Debug.WriteLine($"Réception : {SelectMedoc?.Nom}, {isClicked}");
+                {
+                    // On re-sélectionne l'instance présente dans la liste locale.
+                    SelectMedoc = Medicaments.FirstOrDefault(x => x.IdMedicament == m.Medicament.IdMedicament)
+                                  ?? m.Medicament;
+                }
             });
-
-            Bgresult = "#D0F0E0";
-            Height = "0";
         }
 
-        [ObservableProperty]
-        private ISeries[] series;
-       
-        public Axis[] XAxes { get; set; } = new Axis[]
+        private static readonly SolidColorPaint AxisPaint = new(SKColor.Parse("#8194A1"));
+        private static readonly SolidColorPaint SeparatorPaint = new(SKColor.Parse("#33808080"));
+
+        public Axis[] XAxes { get; } = new Axis[]
         {
-            new Axis
-            {
-                Name = "Jour",
-             
-                LabelsRotation = 0
-            }
+            new Axis { Name = "Jour", LabelsRotation = 0, LabelsPaint = AxisPaint, NamePaint = AxisPaint, SeparatorsPaint = SeparatorPaint }
         };
 
-        public Axis[] YAxes { get; set; } = new Axis[]
+        public Axis[] YAxes { get; } = new Axis[]
         {
-            new Axis
-            {
-                Name = "Stock",
-            }
+            new Axis { Name = "Stock", LabelsPaint = AxisPaint, NamePaint = AxisPaint, SeparatorsPaint = SeparatorPaint }
         };
 
         private void LoadMedicaments()
         {
             Medicaments.Clear();
-            var list = medicamentService.GetMedicament();
-            foreach (var m in list)
-            {
+            foreach (var m in medicamentService.GetMedicament())
                 Medicaments.Add(m);
-            }
-            
-            Debug.WriteLine($"Blalalala {SelectMedoc?.Nom} ");
 
             if (Medicaments.Count > 0 && !isClicked)
-            {
                 SelectMedoc = Medicaments.First();
-            }
-
         }
 
         [RelayCommand]
         private void Predire()
         {
-            bool test = false;
+            if (SelectMedoc == null)
+            {
+                MessageBox.Show("Sélectionnez un médicament.", "Prévision",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            if (Jour <= 0 || Demande <= 0 || Quantite <= 0 || JourAppro <= 0)
+            {
+                Resultat = "Veuillez remplir tous les champs avec des valeurs positives.";
+                Bgresult = "#F9E79F";
+                Height = "50";
+                return;
+            }
+
             Height = "50";
             Stock = SelectMedoc.Stock;
-            
-            if (Quantite > 0 && Demande>0)
+
+            Stocks = rgk.Predire(Jour, SelectMedoc.Stock, Demande, JourAppro, Quantite);
+
+            var rupture = Stocks.FirstOrDefault(s => s.Stock <= SelectMedoc.Seuil);
+            if (rupture != null)
             {
-                Stocks = rgk.Predire(Jour, SelectMedoc.Stock, Demande, JourAppro, Quantite);
-
-                foreach (var s in Stocks)
-                {
-                    if (s.Stock <= SelectMedoc.Seuil)
-                    {
-                        Resultat = $"Au jour {s.Jour} vous serez en rupture avec {s.Stock} restant, commander avant le jour {s.Jour - 1}";
-                        Bgresult = "#E74C3C";
-                        test = true;
-                        break;
-                    }
-                }
-
-                if (!test)
-                {
-                    Bgresult = "#D0F0E0";
-                    Resultat = $"Au jour {Jour} votre stock sera de {Stocks[Jour - 1].Stock}";
-
-                }
-
-                Series = new ISeries[]
-                {
-                    new LineSeries<StockModel>
-                    {
-                        Values = Stocks,
-                        Mapping = (stockModel, point) =>
-                        {
-                             return new Coordinate(point+1, stockModel.Stock);
-                        },
-                        GeometryFill = null,
-                        GeometryStroke = new SolidColorPaint(SKColors.Chocolate,3),
-                        Fill = null,
-                        Stroke = new SolidColorPaint(SKColors.Green, 4)
-                    }
-                };
+                int jourCommande = System.Math.Max(1, rupture.Jour - 1);
+                Resultat = $"Au jour {rupture.Jour}, le stock atteint un niveau critique ({rupture.Stock} restant). " +
+                           $"Commandez avant le jour {jourCommande}.";
+                Bgresult = "#E74C3C";
             }
             else
             {
-                Resultat = "Acune pédiction, remplir les champs";
+                int dernier = Stocks.Count > 0 ? Stocks[^1].Stock : SelectMedoc.Stock;
+                Resultat = $"Au jour {Jour}, votre stock prévisionnel sera de {dernier} unités. Aucune rupture détectée.";
+                Bgresult = "#D0F0E0";
             }
-            Jour = 0;
-            Demande = 0;
-            Quantite = 0;
-            JourAppro = 0;
 
+            Series = new ISeries[]
+            {
+                new LineSeries<StockModel>
+                {
+                    Values = Stocks,
+                    Mapping = (stockModel, index) => new Coordinate(index + 1, stockModel.Stock),
+                    GeometryFill = null,
+                    GeometryStroke = new SolidColorPaint(SKColors.Chocolate, 3),
+                    Fill = null,
+                    Stroke = new SolidColorPaint(SKColors.Green, 4)
+                }
+            };
         }
-
     }
 }

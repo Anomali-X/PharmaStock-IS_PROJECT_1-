@@ -1,62 +1,37 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using System;
+using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using PharmaStock_1._0.Services;
 using LiveChartsCore.SkiaSharpView.Painting;
 using PharmaStock_1._0.Models;
-using System.Collections.ObjectModel;
+using SkiaSharp;
 
 namespace PharmaStock_1._0.ViewModels
 {
-    
     public partial class DashViewModel : ObservableObject
     {
         private readonly ServiceMedico medicamentService;
-        private ObservableCollection<Medicament> staticMedicament = new();
 
-        public DashViewModel() {
-            // DATABASE
-            var databaseService = new DatabaseService();
-            medicamentService = new ServiceMedico(databaseService);
+        public DashViewModel()
+        {
+            medicamentService = new ServiceMedico(DatabaseService.Default);
 
-            staticMedicament = new ObservableCollection<Medicament>()
-            {
-                new Medicament("Paracétamol", 150,20),
-                new Medicament("Efferalgan", 220,15),
-                new Medicament("Vitamine C", 125,30),
-                new Medicament("Vitamine D", 75,10),
-                new Medicament("Smecta", 140,20),
-                new Medicament("Doliprane", 250,40),
-                new Medicament("Amoxicyline", 200,35),
-                new Medicament("Fervex", 80,15),
-                new Medicament("Pertamol", 100,20),
-            };
-            foreach (var item in staticMedicament)
-            {
-                try
-                {
-                    medicamentService.AddMedoc(item);
-                }
-                catch
-                {
+            var stocks = medicamentService.GetMedicamentStock();
 
-                }
-            }
-
-            var Stocks = medicamentService.GetMedicamentStock();
+            // Couleur de texte des axes : gris neutre, lisible en clair comme en sombre.
+            var axisPaint = new SolidColorPaint(SKColor.Parse("#8194A1"));
+            var separatorPaint = new SolidColorPaint(SKColor.Parse("#33808080"));
 
             // GRAPHE
             Series = new ISeries[]
             {
                 new ColumnSeries<double>
                 {
-                    Values = Stocks,
-                    Fill = new SolidColorPaint(SkiaSharp.SKColor.Parse("12513f"))
+                    Name = "Stock",
+                    Values = stocks,
+                    Rx = 6, Ry = 6,
+                    Fill = new SolidColorPaint(SKColor.Parse("#1FA98C"))
                 }
             };
 
@@ -64,62 +39,61 @@ namespace PharmaStock_1._0.ViewModels
             {
                 new Axis
                 {
-                    Name = "Medicaments",
-                    LabelsRotation = 0,
-                    Labels = medicamentService.GetMedicamentName()
+                    Name = "Médicaments",
+                    LabelsRotation = 15,
+                    Labels = medicamentService.GetMedicamentName(),
+                    LabelsPaint = axisPaint,
+                    NamePaint = axisPaint,
+                    SeparatorsPaint = separatorPaint
                 }
             };
 
-            // LES DEUX TEXTBOXS
+            YAxes = new Axis[]
+            {
+                new Axis
+                {
+                    Name = "Stocks",
+                    LabelsPaint = axisPaint,
+                    NamePaint = axisPaint,
+                    SeparatorsPaint = separatorPaint
+                }
+            };
+
+            // CARTES RÉCAPITULATIVES
             StockTotal = medicamentService.GetTotalStock();
-            if (medicamentService.GetMedicamentsCount() > 0)
-                StockMoyenne = medicamentService.GetTotalStock() / medicamentService.GetMedicamentsCount();
-            else StockMoyenne = 0;
+            var count = medicamentService.GetMedicamentsCount();
+            StockMoyenne = count > 0 ? StockTotal / count : 0;
+            NbCritique = medicamentService.GetLowStockCount();
+            NbPeremption = medicamentService.GetPeremptionProcheCount(30);
 
-            // PRODUIT DANS LE SEUIL
-
+            // PRODUITS SOUS LE SEUIL
             ListeSous = medicamentService.GetMedicamentNameAndStock();
-
+            AucunSousSeuil = ListeSous.Count == 0;
         }
 
         [ObservableProperty]
-        private ISeries[] series;
+        private ISeries[] series = System.Array.Empty<ISeries>();
 
-        public Axis[] YAxes { get; set; } = new Axis[] 
-        { 
-            new Axis 
-            { 
-                Name = "Stocks"
-            } 
-        };
+        public Axis[] YAxes { get; private set; } = System.Array.Empty<Axis>();
 
+        public Axis[] XAxes { get; private set; } = System.Array.Empty<Axis>();
+
+        [ObservableProperty]
         private int stockTotal;
 
-        public Axis[] XAxes { get; private set; }
-
-        public int StockTotal
-        {
-            get { return stockTotal; }
-            set { stockTotal = value; }
-        }
-
+        [ObservableProperty]
         private int stockMoyenne;
 
-        public int StockMoyenne
-        {
-            get { return stockMoyenne; }
-            set { stockMoyenne = value; }
-        }
+        [ObservableProperty]
+        private int nbCritique;
 
-        private List<NameAndStock> listeSous;
-        public List<NameAndStock> ListeSous
-        {
-            get { return listeSous; }
-            set { listeSous = value; }
-        }
+        [ObservableProperty]
+        private int nbPeremption;
 
+        [ObservableProperty]
+        private bool aucunSousSeuil;
 
+        [ObservableProperty]
+        private List<NameAndStock> listeSous = new();
     }
-
-    
 }

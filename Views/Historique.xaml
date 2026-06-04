@@ -1,0 +1,110 @@
+<Page x:Class="PharmaStock_1._0.Views.Historique"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      xmlns:local="clr-namespace:PharmaStock_1._0.Views"
+      mc:Ignorable="d"
+      d:DesignHeight="600" d:DesignWidth="900"
+      Title="Historique" Background="Transparent"
+      TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
+
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Titre -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Historique des mouvements" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource PageSubtitle}">
+                <Run Text="Journal complet des entrées, sorties et modifications du stock — "/>
+                <Run Text="{Binding NbMouvements, Mode=OneWay}" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                <Run Text=" mouvement(s)"/>
+            </TextBlock>
+        </StackPanel>
+
+        <!-- Barre de filtres -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,18,0,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Recherche -->
+                <Border Style="{StaticResource StyleInput}" Width="320" HorizontalAlignment="Left">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <materialDesign:PackIcon Kind="Magnify" Width="20" Height="20" VerticalAlignment="Center"
+                                                 Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,10,0" />
+                        <Grid Grid.Column="1">
+                            <TextBlock Text="Rechercher un médicament…" Foreground="{DynamicResource TextMutedBrush}"
+                                       VerticalAlignment="Center" IsHitTestVisible="False"
+                                       Visibility="{Binding Recherche, Converter={StaticResource EmptyToVis}}" />
+                            <TextBox Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged, Delay=200}"
+                                     VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <TextBlock Grid.Column="1" Text="Type" VerticalAlignment="Center" Margin="18,0,8,0"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ComboBox Grid.Column="2" Width="160" VerticalAlignment="Center"
+                          ItemsSource="{Binding Types}" SelectedItem="{Binding TypeFiltre}" />
+
+                <Button Grid.Column="3" Style="{StaticResource OutlineButton}" Content="Exporter CSV"
+                        Command="{Binding ExporterCommand}" Margin="14,0,0,0" />
+            </Grid>
+        </Border>
+
+        <!-- Liste -->
+        <Border Grid.Row="2" Style="{StaticResource CardBorder}" Margin="0">
+            <Grid>
+                <!-- Vide -->
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Panel.ZIndex="2"
+                            Visibility="{Binding AucunMouvement, Converter={StaticResource BoolToVis}}">
+                    <materialDesign:PackIcon Kind="History" Width="56" Height="56"
+                                             Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Text="Aucun mouvement enregistré pour ces critères."
+                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,12,0,0" />
+                </StackPanel>
+
+                <DataGrid ItemsSource="{Binding Mouvements}" IsReadOnly="True" CanUserSortColumns="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="DATE" Binding="{Binding DateAffichee}" Width="1.4*" />
+                        <DataGridTextColumn Header="MÉDICAMENT" Binding="{Binding NomMedicament}" Width="2*" />
+                        <DataGridTemplateColumn Header="TYPE" Width="1.3*" SortMemberPath="Type">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource StatusBadge}"
+                                            Background="{Binding CouleurKey, Converter={StaticResource KeyToBrush}}">
+                                        <TextBlock Text="{Binding Type}" Foreground="White" FontSize="11.5" FontWeight="SemiBold" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="QUANTITÉ" Binding="{Binding QuantiteAffichee}" Width="*" SortMemberPath="Quantite">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontWeight" Value="Bold" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="STOCK APRÈS" Binding="{Binding StockResultant}" Width="*" />
+                        <DataGridTextColumn Header="NOTE" Binding="{Binding Note}" Width="2*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

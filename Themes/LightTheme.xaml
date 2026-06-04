@@ -1,0 +1,52 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ============ THÈME CLAIR ============ -->
+
+    <!-- Surfaces -->
+    <Color x:Key="BackgroundColor">#F1F5F9</Color>
+    <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource BackgroundColor}" />
+    <SolidColorBrush x:Key="SidebarBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="#EEF3F7" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#E2E8F0" />
+    <SolidColorBrush x:Key="DividerBrush" Color="#EDF1F5" />
+
+    <!-- Texte -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1B2A33" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#5B6B78" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#8C9BA6" />
+
+    <!-- Marque -->
+    <Color x:Key="PrimaryColor">#12513f</Color>
+    <Color x:Key="AccentColor">#1FA98C</Color>
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}" />
+    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#0F4234" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#E3F4EF" />
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
+
+    <!-- Sélection menu -->
+    <SolidColorBrush x:Key="MenuHoverBrush" Color="#EAF5F1" />
+    <SolidColorBrush x:Key="MenuSelectedBrush" Color="#D2EEE3" />
+
+    <!-- États -->
+    <SolidColorBrush x:Key="SuccessBrush" Color="#27AE60" />
+    <SolidColorBrush x:Key="SuccessSoftBrush" Color="#E6F7EE" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#E67E22" />
+    <SolidColorBrush x:Key="WarningSoftBrush" Color="#FDF1E6" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#D64541" />
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#FCEBEA" />
+    <SolidColorBrush x:Key="InfoBrush" Color="#2D7DD2" />
+    <SolidColorBrush x:Key="InfoSoftBrush" Color="#E7F0FB" />
+
+    <!-- Effets -->
+    <Color x:Key="ShadowColor">#2A3B47</Color>
+    <SolidColorBrush x:Key="ChartGridBrush" Color="#7A8A94" />
+
+    <!-- DataGrid -->
+    <SolidColorBrush x:Key="GridHeaderBrush" Color="#F4F8FA" />
+    <SolidColorBrush x:Key="GridRowBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="GridAltRowBrush" Color="#F7FAFC" />
+</ResourceDictionary>

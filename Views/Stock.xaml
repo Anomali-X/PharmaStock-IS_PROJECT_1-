@@ -1,165 +1,291 @@
-﻿<Page x:Class="PharmaStock_1._0.Views.Stock"
+<Page x:Class="PharmaStock_1._0.Views.Stock"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:vm="clr-namespace:PharmaStock_1._0.ViewModels"
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
       xmlns:local="clr-namespace:PharmaStock_1._0.Views"
-      xmlns:converters="clr-namespace:PharmaStock_1._0.Services"
-      mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="800"
-      Title="Stock">
+      mc:Ignorable="d"
+      d:DesignHeight="700" d:DesignWidth="980"
+      Title="Stock" Background="Transparent"
+      TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
 
     <Page.Resources>
-        <converters:InnConverter x:Key="convert"/>
+        <!-- Puce de filtre réutilisable -->
+        <Style x:Key="FilterChip" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="10" Padding="13,0">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Page.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="White">
-        <Border Padding="10">
-            <Grid Margin="0, 0, 0, 20">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24">
+            <TextBlock Text="Gestion des stocks" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="Ajoutez, modifiez, filtrez, exportez et réapprovisionnez vos médicaments." Style="{StaticResource PageSubtitle}" />
 
+            <!-- Barre recherche + filtres -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,18,0,18">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition />
-                        <RowDefinition />
-                        <RowDefinition />
-                    </Grid.RowDefinitions>
 
-                <TextBlock Padding="10"  Text="Ajouter un nouveau medicament" FontSize="16" FontWeight="Medium" Margin="0, 10, 0, 10" />
-                <StackPanel Margin="10" Grid.Column="0" Grid.Row="1" HorizontalAlignment="Left">
-                    <TextBlock Text="Nom du produit" FontSize="16" />
-                    <Border Style="{StaticResource StyleInput}">
-                        <TextBox VerticalAlignment="Center" Text="{Binding NomMed, UpdateSourceTrigger=PropertyChanged}" Background="Transparent" BorderThickness="0"/>
+                    <!-- Recherche -->
+                    <Border Style="{StaticResource StyleInput}" Width="340" HorizontalAlignment="Left">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <materialDesign:PackIcon Kind="Magnify" Width="20" Height="20" VerticalAlignment="Center"
+                                                     Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,10,0" />
+                            <Grid Grid.Column="1">
+                                <TextBlock Text="Rechercher un médicament…" Foreground="{DynamicResource TextMutedBrush}"
+                                           VerticalAlignment="Center" IsHitTestVisible="False"
+                                           Visibility="{Binding Recherche, Converter={StaticResource EmptyToVis}}" />
+                                <TextBox Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged, Delay=150}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Grid>
                     </Border>
-                </StackPanel>
-                <StackPanel Margin="10" Grid.Column="1" Grid.Row="1" HorizontalAlignment="Left">
-                    <TextBlock Text="Seuil" FontSize="16" />
-                    <Border Style="{StaticResource StyleInput}">
-                        <TextBox VerticalAlignment="Center" Text="{Binding Seuil, UpdateSourceTrigger=PropertyChanged}" Background="Transparent" BorderThickness="0"/>
-                    </Border>
-                </StackPanel>
-                <StackPanel Margin="10" Grid.Column="2" Grid.Row="1" HorizontalAlignment="Left">
-                    <TextBlock Text="Stocks" FontSize="16" />
-                    <Border Style="{StaticResource StyleInput}">
-                        <TextBox VerticalAlignment="Center" Text="{Binding Stock, UpdateSourceTrigger=PropertyChanged}" Background="Transparent" BorderThickness="0"  />
-                    </Border>
-                </StackPanel>
 
-                <Button Grid.Row="2" Content="Enregistrer" 
-                        Width="150" Height="35" FontSize="16" 
-                        HorizontalAlignment="Left" Margin="10, 20, 0, 0"
-                        Background="#12513f" Foreground="White" Command="{Binding EnregistrerMedocCommand}">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border Background="{TemplateBinding Background}"
-                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="0"
-                                    CornerRadius="8"
-                                    Padding="5">
-                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
+                    <!-- Puces de filtre -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button Style="{StaticResource FilterChip}" Command="{Binding SetFiltreCommand}" CommandParameter="Tous"
+                                Background="{Binding FiltreEtat, Converter={StaticResource ChipBg}, ConverterParameter=Tous}" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Tous" FontWeight="SemiBold" FontSize="13"
+                                           Foreground="{Binding FiltreEtat, Converter={StaticResource ChipFg}, ConverterParameter=Tous}" />
+                                <TextBlock Text="{Binding NbTotal}" FontSize="12" Margin="7,0,0,0" Opacity="0.85"
+                                           Foreground="{Binding FiltreEtat, Converter={StaticResource ChipFg}, ConverterParameter=Tous}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource FilterChip}" Command="{Binding SetFiltreCommand}" CommandParameter="Bon"
+                                Background="{Binding FiltreEtat, Converter={StaticResource ChipBg}, ConverterParameter=Bon}" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                <TextBlock Text="Bon" FontWeight="SemiBold" FontSize="13"
+                                           Foreground="{Binding FiltreEtat, Converter={StaticResource ChipFg}, ConverterParameter=Bon}" />
+                                <TextBlock Text="{Binding NbBon}" FontSize="12" Margin="7,0,0,0" Opacity="0.85"
+                                           Foreground="{Binding FiltreEtat, Converter={StaticResource ChipFg}, ConverterParameter=Bon}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource FilterChip}" Command="{Binding SetFiltreCommand}" CommandParameter="Critique"
+                                Background="{Binding FiltreEtat, Converter={StaticResource ChipBg}, ConverterParameter=Critique}" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Fill="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                <TextBlock Text="Critique" FontWeight="SemiBold" FontSize="13"
+                                           Foreground="{Binding FiltreEtat, Converter={StaticResource ChipFg}, ConverterParameter=Critique}" />
+                                <TextBlock Text="{Binding NbCritique}" FontSize="12" Margin="7,0,0,0" Opacity="0.85"
+                                           Foreground="{Binding FiltreEtat, Converter={StaticResource ChipFg}, ConverterParameter=Critique}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource FilterChip}" Command="{Binding SetFiltreCommand}" CommandParameter="Rupture"
+                                Background="{Binding FiltreEtat, Converter={StaticResource ChipBg}, ConverterParameter=Rupture}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Fill="{DynamicResource DangerBrush}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                <TextBlock Text="Rupture" FontWeight="SemiBold" FontSize="13"
+                                           Foreground="{Binding FiltreEtat, Converter={StaticResource ChipFg}, ConverterParameter=Rupture}" />
+                                <TextBlock Text="{Binding NbRupture}" FontSize="12" Margin="7,0,0,0" Opacity="0.85"
+                                           Foreground="{Binding FiltreEtat, Converter={StaticResource ChipFg}, ConverterParameter=Rupture}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
                 </Grid>
+            </Border>
 
-                <DataGrid Grid.Row="1" x:Name="dataGrid" AutoGenerateColumns="False" 
-              ItemsSource="{Binding Medicaments}"
-              SelectedItem="{Binding SelectMedoc}"
-              RowBackground="White" GridLinesVisibility="Horizontal"
-              HeadersVisibility="Column" ColumnHeaderHeight="50"
-              RowHeight="50" FontSize="14"
-              CanUserAddRows="False"  IsReadOnly="True"
-              BorderThickness="0" Margin="0, 10, 0, 10">
-                <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="Nom de Produit" Width="*">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Nom}" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                        <DataGridTemplateColumn.CellEditingTemplate>
-                            <DataTemplate>
-                                <TextBox HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Nom}" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellEditingTemplate>
-                    </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="Stocks" Width="*">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Stock}" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                        <DataGridTemplateColumn.CellEditingTemplate>
-                            <DataTemplate>
-                                <TextBox HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Stock}" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellEditingTemplate>
-                    </DataGridTemplateColumn>
-                    <DataGridTemplateColumn  Header="Seuil critique" Width="*">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Seuil}" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                        <DataGridTemplateColumn.CellEditingTemplate>
-                            <DataTemplate>
-                                <TextBox HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Seuil}" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellEditingTemplate>
-                    </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="Etat" Width="*">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Etat}" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                        <DataGridTemplateColumn.CellEditingTemplate>
-                            <DataTemplate>
-                                <TextBox HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Etat}" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellEditingTemplate>
-                    </DataGridTemplateColumn>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
 
+                <!-- Formulaire -->
+                <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <materialDesign:PackIcon Kind="PlusBoxOutline" Width="22" Height="22"
+                                                     Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="Ajouter / Modifier" Style="{StaticResource SectionTitle}" />
+                        </StackPanel>
 
-                    <DataGridTemplateColumn Width="2*" Header="Action">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="16" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
 
-                                        <Button x:Name="modBtn" Content="Modifier" 
-                                    Tag="{Binding}" Command="{Binding DataContext.ModifyCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                    Width="auto" Height="auto"
-                                    CommandParameter="{Binding}" 
-                                    Background="Transparent" Foreground="Blue"
-                                    BorderThickness="0"/>
-                                        <Button Grid.Column="1" 
-                                    x:Name="supBtn" Content="Supprimer" 
-                                     Tag="{Binding}"
-                                    Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                    Background="Transparent" Foreground="Red"
-                                    BorderThickness="0"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
+                            <StackPanel Grid.Column="0" Grid.Row="0">
+                                <TextBlock Text="Nom du produit" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource StyleInput}">
+                                    <TextBox Text="{Binding NomMed, UpdateSourceTrigger=PropertyChanged}" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Grid.Row="0">
+                                <TextBlock Text="Seuil critique" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource StyleInput}">
+                                    <TextBox Text="{Binding Seuil, UpdateSourceTrigger=PropertyChanged}" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="4" Grid.Row="0">
+                                <TextBlock Text="Stock actuel" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource StyleInput}">
+                                    <TextBox Text="{Binding Stock, UpdateSourceTrigger=PropertyChanged}" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="0" Grid.Row="2">
+                                <TextBlock Text="Date de péremption" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource StyleInput}" Padding="8,0">
+                                    <DatePicker SelectedDate="{Binding DatePeremption}" BorderThickness="0" Background="Transparent"
+                                                VerticalContentAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Grid.Row="2" Grid.ColumnSpan="3">
+                                <TextBlock Text="Description" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource StyleInput}" Height="60">
+                                    <TextBox Text="{Binding Descri, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap"
+                                             AcceptsReturn="True" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+                                             Padding="0,8,0,0" />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                            <Button Style="{StaticResource BoutonStylé}" Content="Enregistrer" Command="{Binding EnregistrerMedocCommand}" Margin="0,0,12,0" />
+                            <Button Style="{StaticResource OutlineButton}" Content="Réinitialiser" Command="{Binding ResetFormCommand}" Margin="0,0,12,0" />
+                            <Button Style="{StaticResource OutlineButton}" Content="Exporter CSV" Command="{Binding ExporterCommand}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding ExportStatus}" FontSize="12" Foreground="{DynamicResource SuccessBrush}" Margin="2,10,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Médicament sélectionné -->
+                <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                    <StackPanel>
+                        <TextBlock Text="Médicament sélectionné" Style="{StaticResource SectionTitle}" Margin="0,0,0,14" />
+                        <TextBlock Text="{Binding SelectMedoc.Nom, TargetNullValue='Aucun', FallbackValue='Aucun'}"
+                                   FontSize="19" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,12" TextWrapping="Wrap" />
+
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="14" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Column="0" Grid.Row="0">
+                                <TextBlock Text="Stock actuel" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding SelectMedoc.Stock, FallbackValue='—'}" FontSize="18" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Grid.Row="0">
+                                <TextBlock Text="Seuil" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding SelectMedoc.Seuil, FallbackValue='—'}" FontSize="18" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="0" Grid.Row="2">
+                                <TextBlock Text="État" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                <Border Style="{StaticResource StatusBadge}" Margin="0,3,0,0"
+                                        Background="{Binding SelectMedoc.Etat, Converter={StaticResource EtatToSoftBrush}}">
+                                    <TextBlock Text="{Binding SelectMedoc.Etat, FallbackValue='—'}" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{Binding SelectMedoc.Etat, Converter={StaticResource EtatToBrush}}" />
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Grid.Row="2">
+                                <TextBlock Text="Péremption" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding SelectMedoc.DatePeremptionAffichee, FallbackValue='—'}" FontSize="15" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Background="{DynamicResource DividerBrush}" Height="1" Margin="0,16" />
+
+                        <TextBlock Text="Réapprovisionner" Style="{StaticResource FieldLabel}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource StyleInput}">
+                                <TextBox Text="{Binding QuantiteAjustement, UpdateSourceTrigger=PropertyChanged}" />
+                            </Border>
+                            <Button Grid.Column="2" Style="{StaticResource AccentButton}" Content="Ajouter" Command="{Binding ReapprovisionnerCommand}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
             </Grid>
-        </Border>
+
+            <!-- Inventaire -->
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <Grid VerticalAlignment="Center" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Inventaire des médicaments" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Grid.Column="1" Text="Cliquez sur un en-tête de colonne pour trier" FontSize="11.5"
+                                   Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                    </Grid>
+                    <DataGrid ItemsSource="{Binding MedicamentsView}" SelectedItem="{Binding SelectMedoc}"
+                              IsReadOnly="True" CanUserSortColumns="True" Margin="0,8,0,0" MaxHeight="420">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="PRODUIT" Binding="{Binding Nom}" Width="2*" />
+                            <DataGridTextColumn Header="STOCK" Binding="{Binding Stock}" Width="*" />
+                            <DataGridTextColumn Header="SEUIL" Binding="{Binding Seuil}" Width="*" />
+                            <DataGridTemplateColumn Header="ÉTAT" Width="1.2*" SortMemberPath="Etat">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource StatusBadge}"
+                                                Background="{Binding Etat, Converter={StaticResource EtatToSoftBrush}}">
+                                            <TextBlock Text="{Binding Etat}" FontSize="11.5" FontWeight="SemiBold"
+                                                       Foreground="{Binding Etat, Converter={StaticResource EtatToBrush}}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="PÉREMPTION" Binding="{Binding DatePeremptionAffichee}" Width="1.2*" SortMemberPath="DatePeremption" />
+                            <DataGridTextColumn Header="DESCRIPTION" Binding="{Binding Description}" Width="2*" />
+                            <DataGridTemplateColumn Header="ACTIONS" Width="1.4*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="Modifier" Command="{Binding DataContext.ModifyCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                    CommandParameter="{Binding}" Style="{StaticResource OutlineButton}" Height="32" MinWidth="0" Padding="12,0" FontSize="12.5" Margin="0,0,8,0" />
+                                            <Button Content="Suppr." Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                    CommandParameter="{Binding}" Style="{StaticResource OutlineButton}" Height="32" MinWidth="0" Padding="12,0" FontSize="12.5" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
     </ScrollViewer>
 </Page>
