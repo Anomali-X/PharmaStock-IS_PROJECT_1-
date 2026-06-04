@@ -20,6 +20,7 @@ namespace PharmaStock_1._0.Services
             InitializeDatabase();
             EnsureSchema();
             SeedIfEmpty();
+            SeedAdminIfEmpty();
         }
 
         public void InitializeDatabase()
@@ -111,6 +112,8 @@ namespace PharmaStock_1._0.Services
             EnsureColumn("Medicament", "seuil", "INTEGER NOT NULL DEFAULT 0");
             EnsureColumn("Medicament", "description", "TEXT");
             EnsureColumn("Medicament", "date_peremption", "TEXT");
+            EnsureColumn("Utilisateur", "mot_de_passe", "TEXT");
+            EnsureColumn("Mouvement", "utilisateur", "TEXT");
         }
 
         private void EnsureColumn(string table, string column, string definition)
@@ -178,6 +181,25 @@ namespace PharmaStock_1._0.Services
                 cmd.ExecuteNonQuery();
             }
             tx.Commit();
+        }
+
+        /// <summary>Crée un compte administrateur par défaut (admin / admin) si aucun utilisateur n'existe.</summary>
+        private void SeedAdminIfEmpty()
+        {
+            using var connection = GetConnection();
+
+            using (var count = connection.CreateCommand())
+            {
+                count.CommandText = "SELECT COUNT(*) FROM Utilisateur";
+                if (System.Convert.ToInt64(count.ExecuteScalar()) > 0)
+                    return;
+            }
+
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = "INSERT INTO Utilisateur (nom, contact, email, role, mot_de_passe) " +
+                              "VALUES ('admin', '', '', 'Admin', @mdp)";
+            cmd.Parameters.AddWithValue("@mdp", PasswordHasher.Hash("admin"));
+            cmd.ExecuteNonQuery();
         }
 
         /// <summary>Retourne une connexion DÉJÀ ouverte. Ne pas rappeler Open() dessus.</summary>

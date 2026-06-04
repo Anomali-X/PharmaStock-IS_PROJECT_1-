@@ -21,6 +21,9 @@ namespace PharmaStock_1._0.Models
         public DateTime Date { get; set; }
         public string Note { get; set; } = "";
 
+        /// <summary>Utilisateur ayant effectué le mouvement.</summary>
+        public string Utilisateur { get; set; } = "";
+
         // ---- Helpers d'affichage ----
         public string DateAffichee => Date.ToString("dd/MM/yyyy HH:mm");
 

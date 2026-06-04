@@ -20,7 +20,7 @@
             <Setter Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="1" ScaleY="1"/></Setter.Value></Setter>
             <Setter Property="Effect">
                 <Setter.Value>
-                    <DropShadowEffect Color="#22000000" BlurRadius="16" ShadowDepth="2" Opacity="0.25" />
+                    <DropShadowEffect Color="#22000000" BlurRadius="12" ShadowDepth="2" Opacity="0.25" RenderingBias="Performance" />
                 </Setter.Value>
             </Setter>
             <Style.Triggers>

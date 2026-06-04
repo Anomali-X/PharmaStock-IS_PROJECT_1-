@@ -17,9 +17,12 @@ namespace PharmaStock_1._0.Views
 
             frame.Navigated += OnFrameNavigated;
 
-            if (DataContext is MainViewModel vm && vm.MenuModels.Count > 0)
+            // Le DataContext a déjà sélectionné le 1er menu AVANT que le Frame n'existe,
+            // donc aucune navigation n'a eu lieu. On navigue explicitement maintenant que
+            // RouteService.MainFrame est prêt (réassigner la même valeur ne déclencherait rien).
+            if (DataContext is MainViewModel vm && vm.SelectedMenuItem != null)
             {
-                vm.SelectedMenuItem = vm.MenuModels[0];
+                vm.NavigateToCommand.Execute(vm.SelectedMenuItem);
             }
         }
 
@@ -28,7 +31,7 @@ namespace PharmaStock_1._0.Views
         {
             if (e.Content is UIElement element)
             {
-                var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))
+                var fade = new DoubleAnimation(0.4, 1, TimeSpan.FromMilliseconds(140))
                 {
                     EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
                 };

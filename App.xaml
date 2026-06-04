@@ -210,7 +210,7 @@
                 <Setter Property="Margin" Value="0,0,0,18" />
                 <Setter Property="Effect">
                     <Setter.Value>
-                        <DropShadowEffect Color="{DynamicResource ShadowColor}" BlurRadius="20" ShadowDepth="2" Opacity="0.10" />
+                        <DropShadowEffect Color="{DynamicResource ShadowColor}" BlurRadius="14" ShadowDepth="2" Opacity="0.12" RenderingBias="Performance" />
                     </Setter.Value>
                 </Setter>
             </Style>

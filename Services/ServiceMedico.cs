@@ -208,8 +208,8 @@ namespace PharmaStock_1._0.Services
         {
             using var connexion = _databaseService.GetConnection();
             using var cmd = connexion.CreateCommand();
-            cmd.CommandText = "INSERT INTO Mouvement (id_medicament, nom, type, quantite, stock_resultant, date, note) " +
-                              "VALUES (@id, @nom, @type, @qte, @stock, @date, @note)";
+            cmd.CommandText = "INSERT INTO Mouvement (id_medicament, nom, type, quantite, stock_resultant, date, note, utilisateur) " +
+                              "VALUES (@id, @nom, @type, @qte, @stock, @date, @note, @user)";
             cmd.Parameters.AddWithValue("@id", medoc.IdMedicament);
             cmd.Parameters.AddWithValue("@nom", medoc.Nom);
             cmd.Parameters.AddWithValue("@type", type);
@@ -217,6 +217,7 @@ namespace PharmaStock_1._0.Services
             cmd.Parameters.AddWithValue("@stock", medoc.Stock);
             cmd.Parameters.AddWithValue("@date", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
             cmd.Parameters.AddWithValue("@note", note ?? "");
+            cmd.Parameters.AddWithValue("@user", Session.NomUtilisateur);
             cmd.ExecuteNonQuery();
         }
 
@@ -226,7 +227,7 @@ namespace PharmaStock_1._0.Services
 
             using var connexion = _databaseService.GetConnection();
             using var cmd = connexion.CreateCommand();
-            cmd.CommandText = "SELECT id_mouvement, id_medicament, nom, type, quantite, stock_resultant, date, IFNULL(note,'') " +
+            cmd.CommandText = "SELECT id_mouvement, id_medicament, nom, type, quantite, stock_resultant, date, IFNULL(note,''), IFNULL(utilisateur,'—') " +
                               "FROM Mouvement " +
                               "WHERE (@type IS NULL OR type = @type) " +
                               "AND (@rech IS NULL OR nom LIKE @rech) " +
@@ -248,6 +249,7 @@ namespace PharmaStock_1._0.Services
                     StockResultant = reader.GetInt32(5),
                     Date = date,
                     Note = reader.GetString(7),
+                    Utilisateur = reader.GetString(8),
                 });
             }
             return list;
@@ -275,5 +277,141 @@ namespace PharmaStock_1._0.Services
         }
 
         public int GetPeremptionProcheCount(int joursLimite = 30) => GetPeremptionProche(joursLimite).Count;
+
+        // ==================== VENTES / SORTIES ====================
+
+        /// <summary>
+        /// Enregistre une vente : décrémente le stock, alimente la table Vendre (par jour)
+        /// et journalise le mouvement. Retourne la quantité réellement vendue (limitée au stock).
+        /// </summary>
+        public int EnregistrerVente(Medicament medoc, int quantite, DateTime date)
+        {
+            if (quantite <= 0) return 0;
+
+            // On ne vend pas plus que le stock disponible.
+            int vendu = System.Math.Min(quantite, medoc.Stock);
+            if (vendu <= 0) return 0;
+
+            using var connexion = _databaseService.GetConnection();
+            using var tx = connexion.BeginTransaction();
+
+            // 1) Jour (get-or-create)
+            int idJour = ObtenirOuCreerJour(connexion, tx, date);
+
+            // 2) Vendre (cumul si déjà une vente ce jour-là)
+            using (var v = connexion.CreateCommand())
+            {
+                v.Transaction = tx;
+                v.CommandText = "INSERT INTO Vendre (id_medicament, id_jour, quantite) VALUES (@m, @j, @q) " +
+                                "ON CONFLICT(id_medicament, id_jour) DO UPDATE SET quantite = quantite + @q";
+                v.Parameters.AddWithValue("@m", medoc.IdMedicament);
+                v.Parameters.AddWithValue("@j", idJour);
+                v.Parameters.AddWithValue("@q", vendu);
+                v.ExecuteNonQuery();
+            }
+
+            // 3) Décrément du stock
+            medoc.Stock -= vendu;
+            using (var u = connexion.CreateCommand())
+            {
+                u.Transaction = tx;
+                u.CommandText = "UPDATE Medicament SET stock = @s WHERE id_medicament = @id";
+                u.Parameters.AddWithValue("@s", medoc.Stock);
+                u.Parameters.AddWithValue("@id", medoc.IdMedicament);
+                u.ExecuteNonQuery();
+            }
+
+            // 4) Mouvement
+            using (var m = connexion.CreateCommand())
+            {
+                m.Transaction = tx;
+                m.CommandText = "INSERT INTO Mouvement (id_medicament, nom, type, quantite, stock_resultant, date, note, utilisateur) " +
+                                "VALUES (@id, @nom, 'Sortie', @qte, @stock, @date, @note, @user)";
+                m.Parameters.AddWithValue("@id", medoc.IdMedicament);
+                m.Parameters.AddWithValue("@nom", medoc.Nom);
+                m.Parameters.AddWithValue("@qte", -vendu);
+                m.Parameters.AddWithValue("@stock", medoc.Stock);
+                m.Parameters.AddWithValue("@date", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                m.Parameters.AddWithValue("@note", $"Vente du {date:dd/MM/yyyy}");
+                m.Parameters.AddWithValue("@user", Session.NomUtilisateur);
+                m.ExecuteNonQuery();
+            }
+
+            tx.Commit();
+            return vendu;
+        }
+
+        private static int ObtenirOuCreerJour(SqliteConnection connexion, SqliteTransaction tx, DateTime date)
+        {
+            var jour = date.ToString("yyyy-MM-dd");
+
+            using (var sel = connexion.CreateCommand())
+            {
+                sel.Transaction = tx;
+                sel.CommandText = "SELECT id_jour FROM Jour WHERE date = @d";
+                sel.Parameters.AddWithValue("@d", jour);
+                var existant = sel.ExecuteScalar();
+                if (existant != null && existant != DBNull.Value)
+                    return System.Convert.ToInt32(existant);
+            }
+
+            using var ins = connexion.CreateCommand();
+            ins.Transaction = tx;
+            ins.CommandText = "INSERT INTO Jour (date) VALUES (@d); SELECT last_insert_rowid();";
+            ins.Parameters.AddWithValue("@d", jour);
+            return System.Convert.ToInt32(ins.ExecuteScalar());
+        }
+
+        public List<Vente> GetVentesRecentes(int limite = 50)
+        {
+            var list = new List<Vente>();
+            using var connexion = _databaseService.GetConnection();
+            using var cmd = connexion.CreateCommand();
+            cmd.CommandText = "SELECT m.id_medicament, m.nom, v.quantite, j.date " +
+                              "FROM Vendre v " +
+                              "JOIN Jour j ON j.id_jour = v.id_jour " +
+                              "JOIN Medicament m ON m.id_medicament = v.id_medicament " +
+                              "ORDER BY j.date DESC, m.nom LIMIT @lim";
+            cmd.Parameters.AddWithValue("@lim", limite);
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                DateTime.TryParse(reader.GetString(3), out var d);
+                list.Add(new Vente
+                {
+                    IdMedicament = reader.GetInt32(0),
+                    Nom = reader.GetString(1),
+                    Quantite = reader.GetInt32(2),
+                    Date = d,
+                });
+            }
+            return list;
+        }
+
+        /// <summary>Demande journalière moyenne d'un médicament, calculée sur ses ventes enregistrées.</summary>
+        public double GetDemandeMoyenne(int idMedicament)
+        {
+            using var connexion = _databaseService.GetConnection();
+            using var cmd = connexion.CreateCommand();
+            cmd.CommandText = "SELECT IFNULL(SUM(quantite),0), COUNT(DISTINCT id_jour) FROM Vendre WHERE id_medicament = @id";
+            cmd.Parameters.AddWithValue("@id", idMedicament);
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                double total = reader.GetInt64(0);
+                int jours = reader.GetInt32(1);
+                return jours > 0 ? total / jours : 0;
+            }
+            return 0;
+        }
+
+        public int GetVentesTotal()
+        {
+            using var connexion = _databaseService.GetConnection();
+            using var cmd = connexion.CreateCommand();
+            cmd.CommandText = "SELECT IFNULL(SUM(quantite),0) FROM Vendre";
+            return System.Convert.ToInt32(cmd.ExecuteScalar());
+        }
     }
 }

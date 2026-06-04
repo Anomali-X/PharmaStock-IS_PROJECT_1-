@@ -105,13 +105,29 @@
                         <TextBlock Grid.Column="0" Text="Taille" Foreground="{DynamicResource TextSecondaryBrush}"/>
                         <TextBlock Grid.Column="1" Text="{Binding TailleBase}"/>
                     </Grid>
-                    <Grid>
+                    <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="180"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="Mouvements journalisés" Foreground="{DynamicResource TextSecondaryBrush}"/>
                         <TextBlock Grid.Column="1" Text="{Binding NbMouvements}"/>
+                    </Grid>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Unités vendues (cumul)" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding VentesTotal}"/>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Utilisateur connecté" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding UtilisateurConnecte}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
                     </Grid>
                 </StackPanel>
             </Border>

@@ -35,6 +35,13 @@ namespace PharmaStock_1._0.ViewModels
         [ObservableProperty]
         private string themeTooltip;
 
+        // Utilisateur connecté
+        public string NomUtilisateur => Session.NomUtilisateur;
+        public string RoleUtilisateur => Session.CurrentUser?.Role ?? "";
+        public string InitialeUtilisateur =>
+            string.IsNullOrEmpty(Session.NomUtilisateur) || Session.NomUtilisateur == "—"
+                ? "?" : Session.NomUtilisateur.Substring(0, 1).ToUpper();
+
         public MainViewModel()
         {
             _service = new ServiceMedico(DatabaseService.Default);
@@ -43,6 +50,7 @@ namespace PharmaStock_1._0.ViewModels
             {
                 new MenuModel(PackIconKind.MonitorDashboard, "Tableau de bord", typeof(Views.Dashboard)),
                 new MenuModel(PackIconKind.Pill, "Stock", typeof(Views.Stock)),
+                new MenuModel(PackIconKind.CartOutline, "Ventes", typeof(Views.Ventes)),
                 new MenuModel(PackIconKind.ChartBellCurve, "Prévision", typeof(Views.Prevision)),
                 new MenuModel(PackIconKind.History, "Historique", typeof(Views.Historique)),
                 new MenuModel(PackIconKind.BellAlert, "Alertes", typeof(Views.Alert)),
@@ -93,6 +101,15 @@ namespace PharmaStock_1._0.ViewModels
 
         [RelayCommand]
         private void BasculerTheme() => ThemeService.Toggle();
+
+        [RelayCommand]
+        private void Deconnexion()
+        {
+            var res = System.Windows.MessageBox.Show("Voulez-vous vous déconnecter ?", "Déconnexion",
+                System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question);
+            if (res == System.Windows.MessageBoxResult.Yes)
+                (System.Windows.Application.Current as PharmaStock_1._0.App)?.Relogin();
+        }
 
         [RelayCommand]
         private void OuvrirAlertes()

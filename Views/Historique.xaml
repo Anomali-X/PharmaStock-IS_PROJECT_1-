@@ -101,7 +101,8 @@
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
                         <DataGridTextColumn Header="STOCK APRÈS" Binding="{Binding StockResultant}" Width="*" />
-                        <DataGridTextColumn Header="NOTE" Binding="{Binding Note}" Width="2*" />
+                        <DataGridTextColumn Header="UTILISATEUR" Binding="{Binding Utilisateur}" Width="1.2*" />
+                        <DataGridTextColumn Header="NOTE" Binding="{Binding Note}" Width="1.8*" />
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>

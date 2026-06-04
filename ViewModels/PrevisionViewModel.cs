@@ -101,6 +101,16 @@ namespace PharmaStock_1._0.ViewModels
                 SelectMedoc = Medicaments.First();
         }
 
+        // Quand on choisit un médicament, on pré-remplit la demande journalière avec
+        // la moyenne réelle calculée sur les ventes enregistrées (si disponibles).
+        partial void OnSelectMedocChanged(Medicament? value)
+        {
+            if (value == null) return;
+            double moyenne = medicamentService.GetDemandeMoyenne(value.IdMedicament);
+            if (moyenne > 0)
+                Demande = (int)System.Math.Round(moyenne);
+        }
+
         [RelayCommand]
         private void Predire()
         {

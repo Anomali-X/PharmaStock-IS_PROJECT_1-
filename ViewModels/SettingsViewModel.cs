@@ -25,6 +25,11 @@ namespace PharmaStock_1._0.ViewModels
         private int nbMouvements;
 
         [ObservableProperty]
+        private int ventesTotal;
+
+        public string UtilisateurConnecte => Session.NomUtilisateur;
+
+        [ObservableProperty]
         private string cheminBase = "pharmacie.db";
 
         [ObservableProperty]
@@ -44,6 +49,7 @@ namespace PharmaStock_1._0.ViewModels
             NbCritique = medicamentService.GetLowStockCount();
             NbPeremption = medicamentService.GetPeremptionProcheCount(30);
             NbMouvements = medicamentService.GetMouvementsCount();
+            VentesTotal = medicamentService.GetVentesTotal();
 
             var chemin = Path.Combine(Directory.GetCurrentDirectory(), "pharmacie.db");
             CheminBase = chemin;
